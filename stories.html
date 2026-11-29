@@ -37,7 +37,8 @@
   .sp-row { display: flex; gap: 8px; }
   .sp-row input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); font: 1.05rem 'Frank Ruhl Libre', serif; color: var(--text); }
   .sp-row input:focus { outline: none; border-color: var(--gold); }
-  .sp-row .rand { border: 1.5px solid var(--gold); background: var(--paper); color: var(--gold-dark); border-radius: 12px; padding: 0 14px; font: 500 .9rem 'Heebo', sans-serif; cursor: pointer; white-space: nowrap; }
+  .sp-row .rand { border: 1.5px solid var(--gold); background: var(--paper); color: var(--gold-dark); border-radius: 12px; padding: 0 14px; font: 500 .9rem 'Heebo', sans-serif; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .sp-row .rand svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--paper); color: var(--navy); border-radius: 999px; padding: 6px 13px; font: .86rem 'Heebo', sans-serif; cursor: pointer; }
@@ -88,7 +89,7 @@
 </div>
 <div class="sp-tabs"><button type="button" data-tab="story" class="on">סיפורים</button><button type="button" data-tab="saying">פתגמים ואמרות</button></div>
 <div class="sp-tools">
-  <div class="sp-row"><input id="q" type="search" placeholder="חפשו סיפור או פתגם…" autocomplete="off"><button type="button" class="rand" id="rand">🎲 אקראי</button></div>
+  <div class="sp-row"><input id="q" type="search" placeholder="חפשו סיפור או פתגם…" autocomplete="off"><button type="button" class="rand" id="rand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>אקראי</button></div>
   <div class="chip-label" id="who-label">מי במרכז</div>
   <div class="chips" id="who"></div>
   <div class="chip-label">נושא</div>
