@@ -1119,6 +1119,17 @@ const YEARS = [
         "hebDate": "י״ח אלול",
         "addedAt": "2026-11-30",
         "hasPage": true
+      },
+      {
+        "title": "רשימת כ\"ק אדמו\"ר שליט\"א, ח\"י אלול תש\"ח",
+        "subtitle": "",
+        "file": "pdfs/reshimas_18_elul_5708.pdf",
+        "pages": 7,
+        "count": 1,
+        "sortDate": "13-18",
+        "hebDate": "י״ח אלול",
+        "addedAt": "2026-11-30",
+        "hasPage": true
       }
     ],
     "fullFile": "pdfs/choref_5708.pdf",
