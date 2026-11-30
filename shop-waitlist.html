@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>רשימת ההמתנה למילונית</title>
+<title>רשימת ההמתנה</title>
 <!-- דף נסתר: לא לקשר אליו, לא להכניס למפת האתר, ל-llms.txt או ל-IndexNow -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
@@ -13,25 +13,31 @@
 <body>
 <header class="hd"><div class="in">
   <a class="logo" href="shop.html"><i>ש</i>החנות</a>
-  <nav aria-label="החנות"><a href="shop-milonit.html">המילונית</a><a href="shop-milon.html">המילון המודפס</a><a href="/">לאתר ספר השיחות</a></nav>
+  <nav aria-label="החנות"><a href="shop-milonit.html">המילונית</a><a href="shop-milon.html">המילון המודפס</a><a href="shop-milon-en.html">המילון באנגלית</a><a href="/">לאתר ספר השיחות</a></nav>
   <a class="cta" href="shop-waitlist.html">רשימת המתנה</a>
 </div></header>
 <main class="wrap">
-  <nav class="crumbs"><a href="shop.html">החנות</a><span>›</span><a href="shop-milonit.html">המילונית</a><span>›</span>רשימת ההמתנה</nav>
+  <nav class="crumbs"><a href="shop.html">החנות</a><span>›</span>רשימת ההמתנה</nav>
   <div class="co-head">
-    <h1>רשימת ההמתנה למילונית</h1>
-    <p>המילונית עוד לא במלאי. משאירים פרטים, וכשהיא תגיע נחזור אליכם לאישור ההזמנה. אין תשלום עכשיו.</p>
+    <h1>רשימת ההמתנה</h1>
+    <p>בוחרים מה מעניין אתכם ומשאירים פרטים. כשזה יגיע, נחזור אליכם לאישור ההזמנה. אין תשלום עכשיו.</p>
   </div>
 
   <form id="order" class="oform" novalidate>
     <div class="co-main">
     <fieldset>
-      <legend>כמה מילוניות</legend>
+      <legend>למה להירשם</legend>
       <div class="item on" data-key="milonit">
         <span class="th"><img src="shop/adv-main3-800.webp" alt="" width="800" height="581"></span>
         <span class="iname"><b>מילונית ADV</b><small>מילון כיס אלקטרוני יידיש–עברית</small><small class="stock">דורש כרטיס microSD בנפח 8 עד 32GB (לא כלול). כרטיס גדול יותר לא יעבוד.</small></span>
-        <span class="step"><button type="button" class="minus" aria-label="פחות מילוניות">−</button><input name="q_milonit" type="number" inputmode="numeric" min="1" max="50" value="1" aria-label="כמות מילוניות"><button type="button" class="plus" aria-label="עוד מילונית">+</button></span>
+        <span class="step"><button type="button" class="minus" aria-label="פחות מילוניות">−</button><input name="q_milonit" type="number" inputmode="numeric" min="0" max="50" value="1" aria-label="כמות מילוניות"><button type="button" class="plus" aria-label="עוד מילונית">+</button></span>
       </div>
+      <div class="item" data-key="en">
+        <span class="th book"><img src="shop/book-3d-en-720.webp?v=1" alt="" width="720" height="900"></span>
+        <span class="iname"><b>מילון אידיש–אנגלי לכתבי חב״ד</b><small>ספר מודפס, מהדורה באנגלית</small><small class="stock">עוד לא יצא לאור. המחיר יפורסם בהמשך.</small></span>
+        <span class="step"><button type="button" class="minus" aria-label="פחות ספרים">−</button><input name="q_en" type="number" inputmode="numeric" min="0" max="50" value="0" aria-label="כמות מילון אידיש–אנגלי"><button type="button" class="plus" aria-label="עוד ספר">+</button></span>
+      </div>
+      <p class="sum" id="o-sum" aria-live="polite"></p>
     </fieldset>
 
     <fieldset>
@@ -52,17 +58,18 @@
 
     <aside class="co-side">
       <div class="card">
-        <h2>מחיר השקה</h2>
+        <h2>מחירים</h2>
         <div class="total">
-          <div class="trow"><span>לעשרת הראשונים ברשימה</span><span>175 ש״ח</span></div>
-          <div class="trow"><span>אחר כך</span><span>220 ש״ח</span></div>
+          <div class="trow"><span>מילונית, לעשרת הראשונים ברשימה</span><span>175 ש״ח</span></div>
+          <div class="trow"><span>מילונית, אחר כך</span><span>220 ש״ח</span></div>
+          <div class="trow"><span>מילון אידיש–אנגלי</span><span>יפורסם בהמשך</span></div>
           <div class="trow"><span>משלוח בדואר רשום</span><span>25 ש״ח</span></div>
           <div class="trow"><span>איסוף עצמי מקריית מלאכי</span><span>ללא עלות</span></div>
         </div>
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p id="o-err" class="oerr" role="alert"></p>
         <button class="btn btn-dark btn-block" id="o-send" type="submit">הצטרפות לרשימת ההמתנה</button>
-        <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>אין תשלום עכשיו. נחזור אליכם כשהמילונית תגיע.</p>
+        <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>אין תשלום עכשיו. נחזור אליכם כשזה יגיע.</p>
       </div>
     </aside>
   </form>
@@ -70,7 +77,7 @@
   <div class="odone" id="o-done" hidden>
     <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>נרשמתם לרשימת ההמתנה</h2>
-    <p>תודה! כשהמילונית תגיע למלאי, נחזור אליכם לאישור ההזמנה.</p>
+    <p>תודה! כשזה יגיע, נחזור אליכם לאישור ההזמנה.</p>
     <a class="btn btn-ghost" href="shop.html">חזרה לחנות</a>
   </div>
 </main>
@@ -85,27 +92,49 @@
   var form = document.getElementById('order');
   var err = document.getElementById('o-err');
   var send = document.getElementById('o-send');
-  var q = form.elements.q_milonit;
-  function qty() { var n = parseInt(q.value, 10); return n >= 1 ? n : 1; }
-  form.querySelector('.minus').addEventListener('click', function () { q.value = Math.max(1, qty() - 1); });
-  form.querySelector('.plus').addEventListener('click', function () { q.value = Math.min(50, qty() + 1); });
+  var NAMES = { milonit: 'מילונית', en: 'מילון אידיש–אנגלי' };
+  var sum = document.getElementById('o-sum');
+  function qty(k) { var n = parseInt(form.elements['q_' + k].value, 10); return n >= 0 ? n : 0; }
+  function setQty(k, n) { form.elements['q_' + k].value = Math.max(0, Math.min(50, n)); render(); }
+  function parts() {
+    var out = [];
+    Object.keys(NAMES).forEach(function (k) { var n = qty(k); if (n > 0) out.push(NAMES[k] + ': ' + n); });
+    return out;
+  }
+  function render() {
+    Object.keys(NAMES).forEach(function (k) {
+      form.querySelector('.item[data-key="' + k + '"]').classList.toggle('on', qty(k) > 0);
+    });
+    var p = parts();
+    sum.textContent = p.length ? 'נרשמים ל: ' + p.join(' · ') : 'עוד לא נבחר מוצר.';
+  }
+  Array.prototype.forEach.call(form.querySelectorAll('.item'), function (it) {
+    var k = it.dataset.key;
+    it.querySelector('.minus').addEventListener('click', function () { setQty(k, qty(k) - 1); });
+    it.querySelector('.plus').addEventListener('click', function () { setQty(k, qty(k) + 1); });
+    it.querySelector('input').addEventListener('input', render);
+  });
+  if (new URLSearchParams(location.search).get('p') === 'en') { form.elements.q_milonit.value = 0; form.elements.q_en.value = 1; }
+  render();
   function fail(msg, el) { err.textContent = msg; if (el) el.focus(); return false; }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     err.textContent = '';
-    var v = q.value.trim(), n = parseInt(v, 10);
-    if (!(n >= 1 && n <= 50 && String(n) === v)) return fail('הכמות צריכה להיות מספר בין 1 ל-50.', q);
+    var bad = Object.keys(NAMES).filter(function (k) { var v = form.elements['q_' + k].value.trim(), n = parseInt(v, 10); return !(n >= 0 && n <= 50 && String(n) === v); });
+    if (bad.length) return fail('הכמות צריכה להיות מספר בין 0 ל-50.', form.elements['q_' + bad[0]]);
+    var list = parts();
+    if (!list.length) return fail('נא לבחור לפחות מוצר אחד.', form.elements.q_milonit);
     if (!form.elements.name.value.trim()) return fail('נא למלא שם.', form.elements.name);
     if (form.phone.value.replace(/\D/g, '').length < 9) return fail('נא למלא מספר טלפון תקין.', form.phone);
     if (!form.email.value.trim() || !form.email.checkValidity()) return fail('נא למלא כתובת אימייל תקינה.', form.email);
     var data = {
-      'רשימת המתנה': 'מילונית: ' + n,
+      'רשימת המתנה': list.join(' · '),
       'שם': form.elements.name.value.trim(),
       'טלפון': form.phone.value.trim(),
       'אימייל': form.email.value.trim(),
       'הערות': form.notes.value.trim() || '-',
-      'מחיר': 'מחיר השקה 175 ש״ח לעשרת הראשונים ברשימה, אחר כך 220 ש״ח. משלוח 25 ש״ח או איסוף עצמי.',
-      '_subject': 'רשימת המתנה למילונית: ' + n,
+      'מחיר': 'מילונית: מחיר השקה 175 ש״ח לעשרת הראשונים ברשימה, אחר כך 220 ש״ח. מילון אידיש–אנגלי: המחיר יפורסם בהמשך. משלוח 25 ש״ח או איסוף עצמי.',
+      '_subject': 'רשימת המתנה: ' + list.join(' · '),
       '_template': 'table',
       '_captcha': 'false',
       '_honey': form._honey.value
