@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://sichotmeturgamot.com/sichos/index.html</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -97,7 +97,7 @@
   </url>
   <url>
     <loc>https://sichotmeturgamot.com/sichos/moadim/elul.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -556,11 +556,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://sichotmeturgamot.com/sichos/reshimas_sicha_summer_5708.html</loc>
-    <lastmod>2026-11-25</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://sichotmeturgamot.com/sichos/yud_beis_tammuz_5708.html</loc>
     <lastmod>2026-11-25</lastmod>
     <priority>0.8</priority>
@@ -573,6 +568,16 @@
   <url>
     <loc>https://sichotmeturgamot.com/sichos/yechidus_tammuz_5708.html</loc>
     <lastmod>2026-11-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sichotmeturgamot.com/sichos/reshimas_sicha_summer_5708.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sichotmeturgamot.com/sichos/18_elul_5708.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>

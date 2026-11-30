@@ -1108,6 +1108,17 @@ const YEARS = [
         "hebDate": "קיץ",
         "addedAt": "2026-11-25",
         "hasPage": true
+      },
+      {
+        "title": "ח\"י אלול תש\"ח",
+        "subtitle": "",
+        "file": "pdfs/18_elul_5708.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "13-18",
+        "hebDate": "י״ח אלול",
+        "addedAt": "2026-11-30",
+        "hasPage": true
       }
     ],
     "fullFile": "pdfs/choref_5708.pdf",
