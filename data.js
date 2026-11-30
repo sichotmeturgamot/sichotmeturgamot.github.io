@@ -733,7 +733,7 @@ const YEARS = [
   {
     "year": "תש\"ח",
     "note": "בתהליך תרגום",
-    "complete": false,
+    "complete": true,
     "sichos": [
       {
         "title": "כ\"ט אלול תש\"ז, ערב ראש השנה תש\"ח",
