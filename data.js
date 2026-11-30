@@ -1121,6 +1121,17 @@ const YEARS = [
         "hasPage": true
       },
       {
+        "title": "ח\"י אלול תש\"ח",
+        "subtitle": "",
+        "file": "pdfs/18_elul_5708.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "13-18",
+        "hebDate": "י״ח אלול",
+        "addedAt": "2026-11-30",
+        "hasPage": true
+      },
+      {
         "title": "י\"ט אלול תש\"ח",
         "subtitle": "יחידות",
         "file": "pdfs/19_elul_5708.pdf",
