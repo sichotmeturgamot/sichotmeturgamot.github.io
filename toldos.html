@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תולדות החסידים — ספר השיחות מתורגם ללה״ק</title>
+<meta name="description" content="תולדות חיים של חסידים שכ״ק אדמו״ר הריי״צ מדבר עליהם, מתוך ספריו, עם מראי מקומות.">
+<!-- עמוד נסתר עד לאישור פרסום: לא באינדקס, לא בתפריט ולא במפת האתר -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css?v=3">
+<script src="analytics.js" defer></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2942">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+.toldos-intro { text-align:center; color:var(--muted); max-width:58ch; margin:0 auto 22px; font-size:.98rem; }
+.toldos-list { max-width:860px; margin:0 auto; }
+.toldos-none { text-align:center; color:var(--muted); padding:26px 0; }
+.sicha .soon { font-size:.8rem; color:var(--muted); align-self:center; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="/" class="brand">ספר השיחות מתורגם ללה״ק</a>
+  <div class="links"></div>
+</nav>
+
+<main class="read-main">
+  <div style="text-align:center;margin-bottom:14px">
+    <div style="color:var(--gold);font-size:1.1rem;letter-spacing:.35em">✦</div>
+    <h1 style="font-size:1.9rem;margin-top:4px">תולדות החסידים</h1>
+  </div>
+  <p class="toldos-intro">תולדות חיים של חסידים שכ״ק אדמו״ר הריי״צ מדבר עליהם, מתוך ספריו, עם מראי מקומות.</p>
+  <div class="toldos-list" id="toldos-list"></div>
+</main>
+
+<script src="toldos-data.js?v=1"></script>
+<script>
+  // כרטיס רק לחסיד שיש עליו PDF. לבדיקה לפני העלאת PDF: ?preview=1 מציג גם את השאר.
+  (function () {
+    var preview = /[?&]preview=1/.test(location.search);
+    var list = (window.TOLDOS || []).filter(function (x) { return x.pdf || preview; });
+    var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+    var box = document.getElementById('toldos-list');
+    if (!list.length) { box.innerHTML = '<div class="toldos-none">עדיין אין תולדות להצגה.</div>'; return; }
+    box.innerHTML = list.map(function (x) {
+      var btns = x.pdf
+        ? '<a class="btn btn-navy btn-sm" href="read.html?file=' + encodeURIComponent(x.pdf) + '&title=' + encodeURIComponent(x.name) + '">לקריאה</a>' +
+          '<a class="btn btn-line btn-sm" href="' + esc(x.page) + '" title="התולדות כדף אינטרנט">טקסט</a>' +
+          '<a class="btn btn-line btn-sm" href="' + esc(x.pdf) + '" download>הורדה</a>'
+        : '<span class="soon">PDF עדיין לא הועלה</span><a class="btn btn-line btn-sm" href="' + esc(x.page) + '">טקסט</a>';
+      return '<div class="sicha"><div class="sicha-info"><h3>' + esc(x.name) + '</h3><p>' + esc(x.sub) + '</p></div><div class="btns">' + btns + '</div></div>';
+    }).join('');
+  })();
+</script>
+<script src="rz-config.js?v=2"></script>
+<script src="nav.js?v=7"></script>
+<script src="morenav.js" defer></script>
+</body>
+</html>
