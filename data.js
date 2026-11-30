@@ -1130,6 +1130,17 @@ const YEARS = [
         "hebDate": "י״ח אלול",
         "addedAt": "2026-11-30",
         "hasPage": true
+      },
+      {
+        "title": "י\"ט אלול תש\"ח",
+        "subtitle": "יחידות",
+        "file": "pdfs/19_elul_5708.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "13-19",
+        "hebDate": "י״ט אלול",
+        "addedAt": "2026-11-30",
+        "hasPage": true
       }
     ],
     "fullFile": "pdfs/choref_5708.pdf",
