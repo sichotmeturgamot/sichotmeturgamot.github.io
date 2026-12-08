@@ -74,7 +74,7 @@ const CSS = `
 
 // תמונת שיתוף: לכל דף סיפורים אפשר לשים תמונה משלו ב-og/stories/<slug>.png (1200×630); אחרת התמונה הכללית
 const DEFAULT_OG = '/og-image-1200.png';
-const ogImageFor = rel => fs.existsSync(path.join(ROOT, rel.replace(/^\//, ''))) ? rel : DEFAULT_OG;
+const ogImageFor = rel => fs.existsSync(path.join(ROOT, rel.replace(/^\//, ''))) ? rel + '?v=2' : DEFAULT_OG;
 
 function page({ urlPath, title, h1, desc, lead, crumbs, body, image = DEFAULT_OG }) {
   const url = BASE + urlPath;
