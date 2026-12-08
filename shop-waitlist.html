@@ -85,6 +85,7 @@
   <span>החנות של ספר השיחות מתורגם ללה״ק</span>
   <nav><a href="shop-milonit.html">המילונית</a><a href="shop-milon.html">המילון המודפס</a><a href="shop-milon-en.html">המילון באנגלית</a><a href="shop-waitlist.html">רשימת המתנה</a><a href="/">לאתר</a></nav>
 </div></footer>
+<script src="formsend.js?v=1"></script>
 <script>
 (function () {
   // כתובת להזמנות בלבד, דרך קוד FormSubmit (הכתובת עצמה לא מופיעה בדף)
@@ -140,15 +141,7 @@
       '_honey': form._honey.value
     };
     send.disabled = true; send.textContent = 'שולח…';
-    fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || j.success === false || j.success === 'false') throw new Error(j.message || ('status ' + r.status));
-      });
-    }).then(function () {
+    window.formSend(ENDPOINT, data).then(function () {
       form.hidden = true;
       document.getElementById('o-done').hidden = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });

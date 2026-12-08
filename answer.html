@@ -291,6 +291,7 @@
   <a href="#more" id="more-tab"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>עוד</span></a>
 </nav>
 
+<script src="formsend.js?v=1"></script>
 <script src="mafteach.js"></script>
 <script>
 /* חיפוש חכם: מציג את התיבה רק אם מוגדרת כתובת שרת */
@@ -407,7 +408,7 @@
   function mail(subject, fields){
     var body = {'_subject': subject, '_template': 'table', '_captcha': 'false'};
     Object.keys(fields).forEach(function(k){ body[k] = fields[k]; });
-    return fetch(FB_MAIL, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(body)}).then(function(r){ if(!r.ok) throw 0; });
+    return window.formSend(FB_MAIL, body);
   }
   /* היסטוריה אישית — נשמרת רק בדפדפן של הגולש */
   var hbox = el('div','my-hist'); hbox.id = 'my-hist';
