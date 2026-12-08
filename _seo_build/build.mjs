@@ -132,7 +132,7 @@ ${JSON.stringify(ld).replace(/</g, '\\u003c')}
 ${body}
 </main>
 <footer>ספר השיחות מתורגם ללשון הקודש · השיחות מתורגמות ברשות הוצאת ספרים קה"ת · <a href="/">לעמוד הבית</a></footer>
-<script src="/analytics.js"></script>
+<script src="/analytics.js"></script>${body.includes('class="sh"') ? '\n' + SHARE_JS : ''}
 </body>
 </html>
 `;
@@ -166,6 +166,27 @@ groups.forEach(g => { let s = g.slug; while (used.has(s)) s += '-' + g.kind; use
 const groupHref = (kind, key) => (groups.find(g => g.kind === kind && g.key === key) || {}).path;
 
 const storyId = s => `s-${s.f}-${s.n}`;
+const SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
+// שיתוף סיפור/פתגם: קישור לדף הנושא הנוכחי עם עוגן לפריט, כך שבתצוגה מופיעה תמונת הדף
+const SHARE_JS = `<style>
+  article .src { display:flex; align-items:center; gap:8px; }
+  .sh { margin-inline-start:auto; flex:none; border:0; background:none; padding:4px; line-height:0; color:#b9b1a0; cursor:pointer; border-radius:6px; }
+  .sh:hover, .sh:focus-visible { color:var(--gold-ink); }
+  .sh svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  article:target { background:#fbf6ea; border-radius:10px; padding-inline:10px; }
+  article { scroll-margin-top:12px; }
+  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; font-size:.85rem; padding:7px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.on { opacity:.92; }
+</style>
+<script>
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.sh'); if (!b) return;
+  const a = b.closest('article'), url = location.origin + location.pathname + '#' + a.id, t = b.dataset.sh;
+  if (navigator.share) { try { await navigator.share({ text: t, url }); } catch (_) {} return; }
+  try { await navigator.clipboard.writeText(t + '\\n' + url); const m = document.createElement('div'); m.className = 'toast'; m.textContent = 'הקישור הועתק'; document.body.appendChild(m); requestAnimationFrame(() => m.classList.add('on')); setTimeout(() => m.remove(), 1800); }
+  catch (_) { window.open('https://wa.me/?text=' + encodeURIComponent(t + '\\n' + url), '_blank', 'noopener'); }
+});
+</script>`;
 function storyHtml(s, g) {
   const tags = [];
   if (s.who && g.kind !== 'who') { const h = groupHref('who', s.who); tags.push(h ? `<a href="${h}">${esc(s.who)}</a>` : esc(s.who)); }
@@ -175,7 +196,7 @@ function storyHtml(s, g) {
       <h3>${esc(s.title)}</h3>
       ${tags.length ? `<div class="m">${tags.join(' · ')}</div>` : ''}
       ${paras(s.text)}
-      <div class="src">מתוך <a href="${esc(sichaHref(s.f, s.t))}">שיחת ${esc(s.t)}</a></div>
+      <div class="src"><span>מתוך <a href="${esc(sichaHref(s.f, s.t))}">שיחת ${esc(s.t)}</a></span><button type="button" class="sh" data-sh="${esc(s.type !== 'story' && s.text.length <= 280 ? s.text : s.title)}" aria-label="שיתוף" title="שיתוף">${SHARE_SVG}</button></div>
     </article>`;
 }
 const chipsFor = (kind, cur) => groups.filter(g => g.kind === kind).sort((a, b) => b.items.length - a.items.length)
