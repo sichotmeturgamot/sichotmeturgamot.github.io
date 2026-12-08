@@ -348,7 +348,8 @@ const YEARS = [
         "hasPage": true
       }
     ],
-    "fullFile": "pdfs/Sefer_hasicos_5706.pdf"
+    "fullFile": "pdfs/sefer_hasichos_5706.pdf",
+    "fullTitle": "ספר השיחות תש״ו — הקובץ המלא"
   },
   {
     "year": "תש״ז",
