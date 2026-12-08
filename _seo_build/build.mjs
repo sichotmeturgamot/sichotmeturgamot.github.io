@@ -72,7 +72,11 @@ const CSS = `
   footer { text-align:center; padding:0 16px 26px; color:#8a857a; font-size:.82rem; }
   footer a { color:var(--gold-ink); text-decoration:none; }`;
 
-function page({ urlPath, title, h1, desc, lead, crumbs, body }) {
+// תמונת שיתוף: לכל דף סיפורים אפשר לשים תמונה משלו ב-og/stories/<slug>.png (1200×630); אחרת התמונה הכללית
+const DEFAULT_OG = '/og-image-1200.png';
+const ogImageFor = rel => fs.existsSync(path.join(ROOT, rel.replace(/^\//, ''))) ? rel : DEFAULT_OG;
+
+function page({ urlPath, title, h1, desc, lead, crumbs, body, image = DEFAULT_OG }) {
   const url = BASE + urlPath;
   const ld = {
     '@context': 'https://schema.org',
@@ -98,8 +102,16 @@ function page({ urlPath, title, h1, desc, lead, crumbs, body }) {
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:locale" content="he_IL">
-<meta property="og:image" content="${BASE}/og-image-1200.png">
+<meta property="og:image" content="${BASE}${image}">
+<meta property="og:image:secure_url" content="${BASE}${image}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(h1)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(h1)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${BASE}${image}">
 <script type="application/ld+json">
 ${JSON.stringify(ld).replace(/</g, '\\u003c')}
 </script>
@@ -181,7 +193,7 @@ for (const g of groups) {
   if (st.length) body += `  <section>\n    <h2>סיפורים</h2>\n${st.map(s => storyHtml(s, g)).join('\n')}\n  </section>\n`;
   if (sy.length) body += `  <section>\n    <h2>פתגמים ואמרות</h2>\n${sy.map(s => storyHtml(s, g)).join('\n')}\n  </section>\n`;
   body += `  <section>\n    <h2>לפי דמות</h2>\n    <div class="chips">${chipsFor('who', g)}</div>\n    <h2 style="margin-top:14px">לפי נושא</h2>\n    <div class="chips">${chipsFor('theme', g)}</div>\n    <h2 style="margin-top:14px">לפי מועד</h2>\n    <div class="chips">${chipsFor('occ', g)}</div>\n  </section>`;
-  out.set(g.path, page({ urlPath: g.path, title: g.h1 + SUFFIX, h1: g.h1, desc, lead: esc(lead),
+  out.set(g.path, page({ urlPath: g.path, title: g.h1 + SUFFIX, h1: g.h1, desc, lead: esc(lead), image: ogImageFor(`/og/stories/${g.slug}.png`),
     crumbs: [{ name: 'דף הבית', href: '/' }, { name: 'סיפורים ופתגמים', href: '/stories.html' }], body }));
 }
 
