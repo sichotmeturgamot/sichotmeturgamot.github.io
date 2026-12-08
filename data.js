@@ -1161,6 +1161,18 @@ const YEARS = [
     "year": "תש\"ט",
     "note": "בתהליך תרגום",
     "complete": false,
-    "sichos": []
+    "sichos": [
+      {
+        "title": "ערב ר\"ה תש\"ט",
+        "subtitle": "אחרי התרת נדרים, ואחרי קריאת הפ\"נ הכלליים",
+        "file": "pdfs/erev_rosh_hashana_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "01-01",
+        "hebDate": "א׳ תשרי",
+        "addedAt": "2026-12-08",
+        "hasPage": true
+      }
+    ]
   }
 ];
