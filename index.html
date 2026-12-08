@@ -290,7 +290,7 @@
     document.getElementById('resume-card').style.display = 'flex';
   }
 
-  // נוספו לאחרונה — רק מה שהועלה בשבוע האחרון
+  // נוספו לאחרונה — רק מה שהועלה בשבוע האחרון; אם אין, המדור מוסתר
   const all = [];
   YEARS.forEach((y, yi) => visible(y).forEach(s => all.push({ ...s, year: y.year, yi })));
   const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
@@ -312,6 +312,9 @@
           <a class="btn btn-line btn-sm" href="${s.file}" download>הורדה</a>
         </div>
       </div>`).join('');
+  } else {
+    // לא עלה כלום בשבוע האחרון: מסתירים את המדור מהגולשים (הרשימה הקבועה נשארת בקוד בשביל גוגל)
+    document.getElementById('latest-card').style.display = 'none';
   }
 </script>
 <script>
