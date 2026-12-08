@@ -350,6 +350,13 @@ for (const dir of ['stories', 'erchim']) {
   if (!fs.existsSync(d)) continue;
   for (const f of fs.readdirSync(d)) if (f.endsWith('.html') && !keep.has(dir + '/' + f)) { fs.unlinkSync(path.join(d, f)); changed++; }
 }
+// קישור שיתוף לכל סיפור/פתגם בעמוד הראשי: דף המועד, אחרת דף הדמות, אחרת דף הנושא (עם עוגן לפריט)
+{
+  const links = {}, rank = { occ: 0, who: 1, theme: 2 };
+  [...groups].sort((a, b) => rank[a.kind] - rank[b.kind]).forEach(g => g.items.forEach(s => { const k = s.f + '|' + s.n; if (!links[k]) links[k] = g.path + '#' + storyId(s); }));
+  const j = JSON.stringify(links), lf = path.join(ROOT, 'stories', 'links.json');
+  if (!fs.existsSync(lf) || fs.readFileSync(lf, 'utf8') !== j) { fs.writeFileSync(lf, j); changed++; }
+}
 urls.sort((a, b) => a.loc.localeCompare(b.loc));
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n  </url>`).join('\n')}\n</urlset>\n`;
 let oldXml = ''; try { oldXml = rd('sitemap-topics.xml'); } catch {}

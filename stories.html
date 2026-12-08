@@ -55,6 +55,13 @@
   .tag.who { background: var(--navy); color: var(--cream); }
   .full { font-family: 'Frank Ruhl Libre', serif; font-size: 1.07rem; line-height: 1.9; text-align: justify; white-space: pre-line; border-inline-start: 3px solid var(--gold-soft); padding-inline-start: 12px; margin: 10px 0 6px; }
   .src { font: .82rem 'Heebo', sans-serif; color: var(--muted); margin-top: 6px; }
+  .src { display: flex; align-items: center; gap: 8px; }
+  .src[hidden] { display: none; }
+  .sh { margin-inline-start: auto; flex: none; border: 0; background: none; padding: 4px; line-height: 0; color: #b9b1a0; cursor: pointer; border-radius: 6px; }
+  .sh:hover, .sh:focus-visible { color: var(--gold-dark); }
+  .sh svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; font: .85rem 'Heebo', sans-serif; padding: 7px 16px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; }
+  .sp-toast.on { opacity: .92; }
   .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .acts a, .acts button { border: 1px solid var(--line); background: transparent; color: var(--navy); border-radius: 999px; padding: 7px 14px; font: 500 .85rem 'Heebo', sans-serif; cursor: pointer; text-decoration: none; }
   .acts .main { background: var(--navy); color: var(--cream); border-color: var(--navy); }
@@ -128,6 +135,22 @@ function shareLink(it){
   try { for (const y of YEARS) for (const s of y.sichos) if (s.file === 'pdfs/' + it.f + '.pdf' && s.hasPage && !s.hidden) return location.origin + '/sichos/' + encodeURIComponent(it.f) + '.html'; } catch(e) {}
   return new URL(link(it), location.href).href;
 }
+// כפתור שיתוף קטן: דף הנושא (מועד/דמות/נושא) עם עוגן לפריט, כדי שבתצוגה תופיע תמונת הדף
+let LINKS = {};
+fetch('stories/links.json?v=1').then(r => r.json()).then(d => LINKS = d).catch(() => {});
+function topicLink(it){ const p = LINKS[it.f + '|' + it.n]; return p ? location.origin + p : shareLink(it); }
+function shareBtn(it){
+  const b = el('button', 'sh'); b.type = 'button'; b.title = 'שיתוף'; b.setAttribute('aria-label', 'שיתוף');
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
+  b.onclick = async () => {
+    const t = it.type === 'story' || it.text.length > 280 ? it.title : it.text, url = topicLink(it);
+    if (navigator.share) { try { await navigator.share({ text: t, url }); } catch(e) {} return; }
+    try { await navigator.clipboard.writeText(t + '\n' + url); const m = el('div', 'sp-toast', 'הקישור הועתק'); document.body.appendChild(m); requestAnimationFrame(() => m.classList.add('on')); setTimeout(() => m.remove(), 1800); }
+    catch(e) { window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + url), '_blank', 'noopener'); }
+  };
+  return b;
+}
+function srcLine(it){ const s = el('div', 'src'); s.appendChild(el('span', null, 'מתוך שיחת ' + it.t)); s.appendChild(shareBtn(it)); return s; }
 function norm(s){ return s.replace(/[\u0591-\u05C7"'״׳]/g, ''); }
 function chips(){
   const pool = ITEMS.filter(i => i.type === tab);
@@ -169,7 +192,7 @@ function story(it){
   const c = el('article', 'st'); c.appendChild(el('h3', null, it.title)); c.appendChild(tags(it));
   const sm = el('p', 'sum', ''); const lb = el('b', null, 'תקציר: '); sm.appendChild(lb); sm.appendChild(document.createTextNode(it.summary)); c.appendChild(sm);
   const full = el('div', 'full', it.text); full.hidden = true; c.appendChild(full);
-  const src = el('div', 'src', 'מתוך שיחת ' + it.t); src.hidden = true; c.appendChild(src);
+  const src = srcLine(it); src.hidden = true; c.appendChild(src);
   const tg = el('button', 'main', 'לקריאת הסיפור'); tg.type = 'button';
   tg.onclick = () => { full.hidden = !full.hidden; src.hidden = full.hidden; tg.textContent = full.hidden ? 'לקריאת הסיפור' : 'סגירה'; };
   c.appendChild(actions(it, tg)); return c;
@@ -177,7 +200,7 @@ function story(it){
 function saying(it){
   const c = el('article', 'sy'); c.appendChild(el('div', 'q', it.text));
   c.appendChild(el('div', 'who-line', it.who + ' · ' + it.title));
-  c.appendChild(tags(it)); c.appendChild(el('div', 'src', 'מתוך שיחת ' + it.t));
+  c.appendChild(tags(it)); c.appendChild(srcLine(it));
   c.appendChild(actions(it)); return c;
 }
 document.querySelectorAll('.sp-tabs button').forEach(b => b.onclick = () => {
