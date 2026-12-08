@@ -1154,8 +1154,8 @@ const YEARS = [
         "hasPage": true
       }
     ],
-    "fullFile": "pdfs/choref_5708.pdf",
-    "fullTitle": "שיחות חורף תש\"ח"
+    "fullFile": "pdfs/sefer_hasichos_5708.pdf",
+    "fullTitle": "ספר השיחות תש״ח — הקובץ המלא"
   },
   {
     "year": "תש\"ט",
