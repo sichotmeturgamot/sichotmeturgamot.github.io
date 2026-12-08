@@ -1156,5 +1156,11 @@ const YEARS = [
     ],
     "fullFile": "pdfs/choref_5708.pdf",
     "fullTitle": "שיחות חורף תש\"ח"
+  },
+  {
+    "year": "תש\"ט",
+    "note": "בתהליך תרגום",
+    "complete": false,
+    "sichos": []
   }
 ];
