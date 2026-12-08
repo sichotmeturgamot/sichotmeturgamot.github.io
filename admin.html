@@ -671,7 +671,7 @@ function renderSichaPage(s, yearName, td) {
   if (s.pages) meta.push('<span>' + s.pages + (s.pages == 1 ? ' עמוד' : ' עמודים') + ' ב־PDF</span>');
   const textHtml = sichaTextHtml(td, title);
   const words = textHtml ? sichaPlain(textHtml.replace(/<[^>]+>/g, ' ')).split(' ').length : 0;
-  const ogImage = base + '/og-image-1200.png';
+  const ogImage = base + sichaOgImage(s);
   const ld = JSON.stringify({
     '@context': 'https://schema.org', '@graph': [{
       '@type': 'Article',
@@ -1001,6 +1001,13 @@ const MOAD_MIN = 2;
 function sichaMoadim(s) {
   const x = { sortDate: s.sortDate, t: String(s.title || '').replace(/״|''/g, '"').replace(/׳/g, "'") };
   return MOADIM.filter(m => m.test ? m.test(x) : m.re.test(x.t));
+}
+/* תמונת תצוגה לשיחה שנאמרה באחד המועדים: תמונת המועד מ־og/stories/ (אותן תמונות של סיפורים ופתגמים).
+   רק מועדים שיש להם תמונה מאושרת; שאר השיחות — התמונה הכללית. ?v=2 כדי שוואטסאפ לא יציג תמונה ישנה. */
+const MOAD_OG = ['rosh-hashana', 'yom-kippur', 'sukkos', 'simchas-torah', 'yud-tes-kislev', 'chanukah', 'pesach', 'shavuos'];
+function sichaOgImage(s) {
+  const m = sichaMoadim(s).find(m => MOAD_OG.includes(m.slug));
+  return m ? '/og/stories/' + m.slug + '.png?v=2' : '/og-image-1200.png';
 }
 function moadPath(m) { return 'sichos/moadim/' + m.slug + '.html'; }
 /* המועדים שיש להם עמוד (לפחות MOAD_MIN שיחות), עם השיחות שלהם בסדר כרונולוגי */
