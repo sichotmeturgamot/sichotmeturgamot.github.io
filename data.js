@@ -1173,6 +1173,17 @@ const YEARS = [
         "hebDate": "א׳ תשרי",
         "addedAt": "2026-12-08",
         "hasPage": true
+      },
+      {
+        "title": "קודם שנכנסו המסובין בליל א' [דר\"ה תש\"ט]",
+        "subtitle": "",
+        "file": "pdfs/kodem_shenichnesu_leil_alef_rosh_hashana_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "01-01",
+        "hebDate": "א׳ תשרי",
+        "addedAt": "2026-12-09",
+        "hasPage": true
       }
     ]
   }
