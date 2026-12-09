@@ -131,3 +131,9 @@ h1,h2,h3{font-family:var(--display);font-weight:700;color:var(--navy);letter-spa
 /* English edition: the title is the English name, set left-to-right */
 .en-title{text-align:start}
 .en-title bdi{display:block;direction:ltr;text-align:right;line-height:1.15;font-size:.92em}
+/* English page is left-to-right: titles align to the left edge */
+html[dir="ltr"] .en-title bdi{text-align:left}
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] .tag{inset-inline-start:14px}
+html[dir="ltr"] .link::after{content:"›"}
+html[dir="ltr"] .link:hover::after{transform:translateX(3px)}
