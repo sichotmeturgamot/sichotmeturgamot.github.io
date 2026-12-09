@@ -60,3 +60,74 @@ h1,h2,h3{font-family:var(--display);font-weight:700;color:var(--navy);letter-spa
 /* the product renders have a neutral-grey backdrop baked in; multiply lets the warm panel show through so there is no visible box */
 .feature .ft-img{background:#e9e1d7}
 .feature .ft-img img{mix-blend-mode:multiply}
+
+/* ===== product pages, forms, gallery ===== */
+.crumbs{color:var(--muted-ink)}
+.crumbs a:hover{color:var(--navy)}
+.bb h1{font-size:clamp(2rem,4vw,2.8rem)}
+.bb .sub{font-family:var(--display);color:var(--ink2);line-height:1.85}
+.bb .pr b{font-family:var(--display);font-size:2.1rem;color:var(--navy)}
+.bb .desc{color:var(--ink2)}
+.bb .note{color:var(--muted-ink)}
+.btn-block{padding:15px 28px;font-size:1.02rem}
+.btn[disabled]{background:#f4ecd7;color:var(--gold-dark);box-shadow:none;opacity:1;cursor:not-allowed}
+.trust{border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.trust li+li{border-top:1px solid var(--line)}
+.trust svg{stroke:var(--gold-dark)}
+.trust span span{color:var(--muted-ink)}
+.alert{background:#f4ecd7;color:#5b4a22;border-radius:8px}
+.alert svg{stroke:var(--gold-dark)}
+.track{border-radius:8px;background:#e9e1d7;border:1px solid var(--line)}
+.slide.cover img,.slide.render img{mix-blend-mode:multiply}
+.tag{color:var(--muted-ink);background:rgba(255,253,249,.9)}
+.nav{background:var(--paper);box-shadow:0 4px 14px rgba(23,35,61,.15);color:var(--navy)}
+.dots button{background:#cbc2ac}
+.dots button[aria-current="true"]{background:var(--navy)}
+.thumbs button{border-radius:6px;background:#e9e1d7}
+.thumbs button[aria-current="true"]{border-color:var(--navy)}
+.sec>h2{font-size:clamp(1.6rem,3.2vw,2.2rem)}
+.sec>.lede{font-family:var(--display);color:var(--muted-ink)}
+.hl div{background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.hl b{font-family:var(--display);font-weight:700;color:var(--navy)}
+.hl span,.specs dt{color:var(--muted-ink)}
+.specs,.specs div{border-color:var(--line)}
+.demo-box{background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.demo-box iframe{border-radius:6px}
+.about-grid article{background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.about-grid h3{font-family:var(--display)}
+.about-grid h3 i{background:var(--navy);color:var(--gold-pale);font-family:var(--display)}
+.about-grid p{color:var(--ink2)}
+.mbar{background:rgba(255,253,249,.97);border-top:1px solid var(--line)}
+.mbar .t span{color:var(--muted-ink)}
+/* forms */
+.co-head h1{font-size:clamp(1.9rem,4vw,2.6rem)}
+.co-head p{color:var(--muted-ink)}
+.oform fieldset{border-color:var(--line)}
+.oform legend{font-family:var(--display);color:var(--navy)}
+.oform label{color:var(--ink2)}
+.oform .opt,.oform .hint,.oform .sum,.oform .iname small,.oform .iname .stock,.oform .pick small{color:var(--muted-ink)}
+.oform input[type=text],.oform input[type=tel],.oform input[type=email],.oform input[type=number],.oform textarea{background:var(--paper);border:1px solid #d3c8ad;border-radius:6px;color:var(--text)}
+.oform input:focus,.oform textarea:focus{border-color:#a9843c;box-shadow:0 0 0 3px rgba(169,132,60,.22)}
+.oform .item,.oform .pick{background:var(--paper);border-radius:8px;border-color:var(--line)}
+.oform .item.on,.oform .pick:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.oform .item .th{background:#e9e1d7;border-radius:6px}
+.oform .item .th img{mix-blend-mode:multiply}
+.oform .step{border-color:#d3c8ad}
+.oform .step button:hover{background:var(--soft)}
+.oform .pick input,.oform .terms input{accent-color:var(--navy)}
+.oform .terms a{color:var(--gold-dark)}
+.co-side .card{background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.co-side h2{font-family:var(--display)}
+.oform .tsum{border-top-color:var(--line)}
+.oform .tsum span:last-child{font-family:var(--display)}
+.oerr{color:#a33a34}
+.secure{color:var(--muted-ink)}
+.odone{background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.odone h2{font-family:var(--display)}
+.odone p{color:var(--muted-ink)}
+.odone .ok{background:var(--green,#3f6b3a)}
+.alert+.alert{margin-top:12px}
+
+/* English edition: the title is the English name, set left-to-right */
+.en-title{text-align:start}
+.en-title bdi{display:block;direction:ltr;text-align:right;line-height:1.15;font-size:.92em}
