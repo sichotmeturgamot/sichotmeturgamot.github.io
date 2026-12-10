@@ -133,8 +133,8 @@
       body: JSON.stringify({ name: n, phone: p, email: m, city: v, src: src, _honey: form._honey.value }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; return j; }); })
       .then(function (j) {
-        /* השרת שולח את המייל בעצמו; בינתיים גם עותק דרך FormSubmit, עד שיתברר שמייל השרת מגיע לתיבה */
-        if (j.mailed === true) finish();
+        /* השרת שולח את המייל בעצמו; FormSubmit מהדפדפן רק כגיבוי, אם השרת לא הצליח */
+        if (j.mailed === true) { finish(); return; }
         var id = j.id;
         var mark = function (ok) {
           if (id) return fetch(MAIL_URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
