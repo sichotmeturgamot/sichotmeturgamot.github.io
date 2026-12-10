@@ -101,6 +101,7 @@
 <script>
 (function () {
   var URL_ = 'https://sichos-feedback.doviber.workers.dev/?to=preorder';
+  var MAIL_ = 'https://formsubmit.co/ajax/dcdf10d01f6fa52dae52d2f5e5f13344';
   var form = document.getElementById('pre'), err = document.getElementById('err'), send = document.getElementById('send');
   var done = document.getElementById('done'), city = document.getElementById('city');
   var nm = document.getElementById('name'), ph = document.getElementById('phone'), em = document.getElementById('email');
@@ -118,7 +119,13 @@
     fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: n, phone: p, email: m, city: v, src: src, _honey: form._honey.value }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; }); })
-      .then(function () { form.hidden = true; done.hidden = false; })
+      .then(function () {
+        form.hidden = true; done.hidden = false;
+        /* עותק למייל דרך FormSubmit (מהדפדפן; ההזמנה עצמה כבר נשמרה בשרת) */
+        fetch(MAIL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ '_subject': 'הזמנה מראש: מילון עברית · ' + v, '_template': 'table', '_captcha': 'false', '_replyto': m,
+            'שם': n, 'טלפון': p, 'אימייל': m, 'עיר מגורים': v, 'מקור': src || '-' }) }).catch(function () {});
+      })
       .catch(function () { err.textContent = 'השליחה לא הצליחה. נסו שוב בעוד רגע.'; })
       .then(function () { send.disabled = false; send.textContent = 'להזמנה מראש'; });
   });
