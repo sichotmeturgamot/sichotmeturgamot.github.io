@@ -103,6 +103,7 @@
 (function () {
   var URL_ = 'https://sichos-feedback.doviber.workers.dev/?to=preorder';
   var MAIL_ = 'https://formsubmit.co/ajax/dcdf10d01f6fa52dae52d2f5e5f13344';
+  var MAIL_URL_ = 'https://sichos-feedback.doviber.workers.dev/?to=preorder-mail';
   var form = document.getElementById('pre'), err = document.getElementById('err'), send = document.getElementById('send');
   var done = document.getElementById('done'), city = document.getElementById('city');
   var nm = document.getElementById('name'), ph = document.getElementById('phone'), em = document.getElementById('email');
@@ -117,18 +118,30 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { err.textContent = 'נא לכתוב כתובת אימייל תקינה.'; em.focus(); return; }
     if (v.length < 2) { err.textContent = 'נא לכתוב עיר מגורים.'; city.focus(); return; }
     send.disabled = true; send.textContent = 'שולח…';
+    var finish = function () { form.hidden = true; done.hidden = false; send.disabled = false; send.textContent = 'להזמנה מראש'; };
+    /* עותק למייל דרך FormSubmit מהדפדפן, עם ניסיון חוזר; התוצאה נרשמת בשרת ומופיעה בטבלת הביקוש */
+    var mail = function () {
+      return fetch(MAIL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ '_subject': 'הזמנה מראש: מילון עברית · ' + v, '_template': 'table', '_captcha': 'false', '_replyto': m,
+          'שם': n, 'טלפון': p, 'אימייל': m, 'עיר מגורים': v, 'מקור': src || '-' }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (String(j && j.success) !== 'true') throw 0; return true; });
+    };
+    var wait = function (ms) { return new Promise(function (res) { setTimeout(res, ms); }); };
     fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: n, phone: p, email: m, city: v, src: src, _honey: form._honey.value }) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; }); })
-      .then(function () {
-        form.hidden = true; done.hidden = false;
-        /* עותק למייל דרך FormSubmit (מהדפדפן; ההזמנה עצמה כבר נשמרה בשרת) */
-        fetch(MAIL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ '_subject': 'הזמנה מראש: מילון עברית · ' + v, '_template': 'table', '_captcha': 'false', '_replyto': m,
-            'שם': n, 'טלפון': p, 'אימייל': m, 'עיר מגורים': v, 'מקור': src || '-' }) }).catch(function () {});
-      })
-      .catch(function () { err.textContent = 'השליחה לא הצליחה. נסו שוב בעוד רגע.'; })
-      .then(function () { send.disabled = false; send.textContent = 'להזמנה מראש'; });
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; return j.id; }); })
+      .then(function (id) {
+        var job = mail().catch(function () { return wait(1500).then(mail); })
+          .then(function () { return true; }, function () { return false; })
+          .then(function (ok) {
+            if (id) return fetch(MAIL_URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: id, ok: ok }) }).catch(function () {});
+          });
+        Promise.race([job, wait(12000)]).then(finish, finish);
+      }, function () {
+        err.textContent = 'השליחה לא הצליחה. נסו שוב בעוד רגע.';
+        send.disabled = false; send.textContent = 'להזמנה מראש';
+      });
   });
   document.getElementById('again').addEventListener('click', function () {
     form.reset(); done.hidden = true; form.hidden = false; nm.focus();
