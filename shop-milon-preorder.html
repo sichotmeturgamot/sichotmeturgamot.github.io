@@ -6,10 +6,10 @@
 <title>הזמנה מראש: מילון אידיש–עברי לכתבי חב״ד</title>
 <!-- דף נסתר להפצה בקישור: לא לקשר אליו מהאתר, לא להכניס למפת האתר, ל-llms.txt או ל-IndexNow -->
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="מילון אידיש–עברי לכתבי חב״ד, ספר מודפס עם למעלה מ-24,000 ערכים. הזמנה מראש בלי תשלום: רק עיר מגורים.">
+<meta name="description" content="מילון אידיש–עברי לכתבי חב״ד, ספר מודפס עם למעלה מ-24,000 ערכים. הזמנה מראש בלי תשלום עכשיו.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="הזמנה מראש: מילון אידיש–עברי לכתבי חב״ד">
-<meta property="og:description" content="ספר מודפס, למעלה מ-24,000 ערכים בכתיב שבספרים. 40 ש״ח, אין תשלום עכשיו. משאירים רק עיר מגורים.">
+<meta property="og:description" content="ספר מודפס, למעלה מ-24,000 ערכים בכתיב שבספרים. 40 ש״ח + משלוח. הזמנה מראש, בלי תשלום עכשיו.">
 <meta property="og:url" content="https://sichotmeturgamot.com/shop-milon-preorder.html">
 <meta property="og:site_name" content="ספר השיחות מתורגם ללה״ק">
 <meta property="og:locale" content="he_IL">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="shop/shop-ds.css?v=5">
 <style>
 .pre label{display:block;font-weight:600;margin:18px 0 6px}
-.pre input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:12px 14px}
+.pre input[type=text],.pre input[type=tel],.pre input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:12px 14px}
 .pre .hint{font-size:.88rem;margin:6px 0 12px}
 .odone{margin-top:22px}
 </style>
@@ -52,10 +52,16 @@
       <span class="kicker">הזמנה מראש · ספר מודפס</span>
       <h1>מילון <span class="nw">אידיש–עברי</span> לכתבי חב״ד</h1>
       <p class="sub">למעלה מ-24,000 ערכים, כל מילה בכתיב שבו היא מודפסת בספרים.</p>
-      <p class="pr"><b>40 ש״ח</b><small>+ משלוח 25 ש״ח</small></p>
+      <p class="pr"><b>40 ש״ח</b><small>+ משלוח</small></p>
       <p class="desc">ערכים מלקוטי שיחות, אגרות קודש, ספר השיחות, לקוטי דיבורים וספר הזכרונות. מתאים גם למי שלא מבין אידיש כלל.</p>
 
       <form id="pre" class="oform pre" novalidate>
+        <label for="name">שם מלא</label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+        <label for="phone">טלפון</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" dir="ltr" required>
+        <label for="email">אימייל</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr" required>
         <label for="city">עיר מגורים</label>
         <input id="city" name="city" type="text" list="cities" autocomplete="address-level2" maxlength="60" required>
         <datalist id="cities">
@@ -65,7 +71,7 @@
           <option value="תל אביב"><option value="ראשון לציון"><option value="פתח תקווה"><option value="נתניה"><option value="אשדוד">
           <option value="אשקלון"><option value="באר שבע"><option value="קריית שמונה"><option value="חולון"><option value="רמת גן">
         </datalist>
-        <p class="hint">אין צורך בשם או בטלפון. אין תשלום עכשיו.</p>
+        <p class="hint">אין תשלום עכשיו. אהיה איתכם בקשר לגבי ההזמנה. הפרטים משמשים רק לזה.</p>
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p id="err" class="oerr" role="alert"></p>
         <button class="btn btn-dark btn-block" id="send" type="submit">אני רוצה את הספר</button>
@@ -74,7 +80,7 @@
       <div class="odone" id="done" hidden>
         <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
         <h2>תודה, ההזמנה נרשמה</h2>
-        <p>ההזמנות עוזרות לנו לדעת כמה מעוניינים יש ובאילו ערים.</p>
+        <p>אהיה איתכם בקשר בהמשך.</p>
         <button class="btn btn-ghost" id="again" type="button">הזמנה נוספת</button>
       </div>
 
@@ -92,21 +98,27 @@
   var URL_ = 'https://sichos-feedback.doviber.workers.dev/?to=preorder';
   var form = document.getElementById('pre'), err = document.getElementById('err'), send = document.getElementById('send');
   var done = document.getElementById('done'), city = document.getElementById('city');
+  var nm = document.getElementById('name'), ph = document.getElementById('phone'), em = document.getElementById('email');
+  var norm = function (el) { return el.value.replace(/\s+/g, ' ').trim(); };
   var src = (new URLSearchParams(location.search).get('src') || '').slice(0, 40);
   form.addEventListener('submit', function (e) {
     e.preventDefault(); err.textContent = '';
-    var v = city.value.replace(/\s+/g, ' ').trim();
+    var n = norm(nm), p = norm(ph), m = norm(em).replace(/\s/g, ''), v = norm(city);
+    var d = p.replace(/\D/g, '').length;
+    if (n.length < 2) { err.textContent = 'נא לכתוב שם מלא.'; nm.focus(); return; }
+    if (d < 9 || d > 15) { err.textContent = 'נא לכתוב מספר טלפון מלא.'; ph.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { err.textContent = 'נא לכתוב כתובת אימייל תקינה.'; em.focus(); return; }
     if (v.length < 2) { err.textContent = 'נא לכתוב עיר מגורים.'; city.focus(); return; }
     send.disabled = true; send.textContent = 'שולח…';
     fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city: v, src: src, _honey: form._honey.value }) })
+      body: JSON.stringify({ name: n, phone: p, email: m, city: v, src: src, _honey: form._honey.value }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; }); })
       .then(function () { form.hidden = true; done.hidden = false; })
       .catch(function () { err.textContent = 'השליחה לא הצליחה. נסו שוב בעוד רגע.'; })
       .then(function () { send.disabled = false; send.textContent = 'אני רוצה את הספר'; });
   });
   document.getElementById('again').addEventListener('click', function () {
-    city.value = ''; done.hidden = true; form.hidden = false; city.focus();
+    form.reset(); done.hidden = true; form.hidden = false; nm.focus();
   });
 })();
 </script>
