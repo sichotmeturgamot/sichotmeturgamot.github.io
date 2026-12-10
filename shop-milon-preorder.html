@@ -26,6 +26,9 @@
 .pre input[type=text],.pre input[type=tel],.pre input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:12px 14px}
 .pre .hint{font-size:.88rem;margin:6px 0 12px}
 .odone{margin-top:22px}
+.galcol .more{justify-content:center;margin-top:18px}
+.prenote{margin:18px 0 4px;padding:14px 16px;border:1px solid #c9a96a;border-inline-start:5px solid #8a6a2a;border-radius:8px;background:#fbf4e4;color:#17233d;line-height:1.6}
+.prenote b{display:block;font-size:1.08rem}
 </style>
 </head>
 <body>
@@ -34,6 +37,7 @@
 </div></header>
 <main class="wrap">
   <div class="pdp">
+    <div class="galcol">
     <div class="gal" aria-roledescription="גלריה" aria-label="תמונות הספר">
       <div class="track" tabindex="0">
         <figure class="slide render" data-label="הספר"><img src="shop/book-3d-p-720.webp?v=6" srcset="shop/book-3d-p-720.webp?v=6 720w, shop/book-3d-p-1440.webp?v=6 1440w" sizes="(min-width: 960px) 640px, 100vw" width="720" height="900" alt="הדמיה של הספר מילון אידיש–עברי לכתבי חב״ד, עם הכריכה והשדרה" fetchpriority="high"></figure>
@@ -48,11 +52,14 @@
       <div class="dots"></div>
       <div class="thumbs"></div>
     </div>
+    <div class="more"><a class="link" href="shop/milon-sample.pdf" target="_blank" rel="noopener">לעיון ב-20 העמודים הראשונים (PDF)</a><a class="link" href="milon.html">לחיפוש במילון שבאתר</a></div>
+    </div>
     <div class="bb">
       <span class="kicker">הזמנה מראש · ספר מודפס</span>
       <h1>מילון <span class="nw">אידיש–עברי</span> לכתבי חב״ד</h1>
       <p class="sub">למעלה מ-24,000 ערכים, כל מילה בכתיב שבו היא מודפסת בספרים.</p>
       <p class="pr"><b>40 ש״ח</b><small>+ משלוח</small></p>
+      <div class="prenote"><b>זו הזמנה מראש.</b>אין תשלום עכשיו. משאירים פרטים, ונהיה איתכם בקשר.</div>
       <p class="desc">ערכים מלקוטי שיחות, אגרות קודש, ספר השיחות, לקוטי דיבורים וספר הזכרונות. מתאים גם למי שלא מבין אידיש כלל.</p>
 
       <form id="pre" class="oform pre" novalidate>
@@ -71,20 +78,19 @@
           <option value="תל אביב"><option value="ראשון לציון"><option value="פתח תקווה"><option value="נתניה"><option value="אשדוד">
           <option value="אשקלון"><option value="באר שבע"><option value="קריית שמונה"><option value="חולון"><option value="רמת גן">
         </datalist>
-        <p class="hint">אין תשלום עכשיו. אהיה איתכם בקשר לגבי ההזמנה. הפרטים משמשים רק לזה.</p>
+        <p class="hint">הפרטים משמשים רק כדי שנהיה איתכם בקשר לגבי ההזמנה.</p>
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p id="err" class="oerr" role="alert"></p>
-        <button class="btn btn-dark btn-block" id="send" type="submit">אני רוצה את הספר</button>
+        <button class="btn btn-dark btn-block" id="send" type="submit">להזמנה מראש</button>
       </form>
 
       <div class="odone" id="done" hidden>
         <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h2>תודה, ההזמנה נרשמה</h2>
-        <p>אהיה איתכם בקשר בהמשך.</p>
+        <h2>תודה, ההזמנה מראש נרשמה</h2>
+        <p>אין תשלום עכשיו. נהיה איתכם בקשר.</p>
         <button class="btn btn-ghost" id="again" type="button">הזמנה נוספת</button>
       </div>
 
-      <div class="more"><a class="link" href="shop/milon-sample.pdf" target="_blank" rel="noopener">לעיון ב-20 העמודים הראשונים (PDF)</a><a class="link" href="milon.html">לחיפוש במילון שבאתר</a></div>
     </div>
   </div>
 </main>
@@ -115,7 +121,7 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; }); })
       .then(function () { form.hidden = true; done.hidden = false; })
       .catch(function () { err.textContent = 'השליחה לא הצליחה. נסו שוב בעוד רגע.'; })
-      .then(function () { send.disabled = false; send.textContent = 'אני רוצה את הספר'; });
+      .then(function () { send.disabled = false; send.textContent = 'להזמנה מראש'; });
   });
   document.getElementById('again').addEventListener('click', function () {
     form.reset(); done.hidden = true; form.hidden = false; nm.focus();
