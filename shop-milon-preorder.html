@@ -137,7 +137,7 @@
             if (id) return fetch(MAIL_URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ id: id, ok: ok }) }).catch(function () {});
           });
-        Promise.race([job, wait(12000)]).then(finish, finish);
+        Promise.race([job, wait(25000)]).then(finish, finish);
       }, function () {
         err.textContent = 'השליחה לא הצליחה. נסו שוב בעוד רגע.';
         send.disabled = false; send.textContent = 'להזמנה מראש';
