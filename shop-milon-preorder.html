@@ -122,7 +122,7 @@
     /* עותק למייל דרך FormSubmit מהדפדפן, עם ניסיון חוזר; התוצאה נרשמת בשרת ומופיעה בטבלת הביקוש */
     var mail = function () {
       var ac = window.AbortController ? new AbortController() : null;
-      if (ac) setTimeout(function () { ac.abort(); }, 15000);
+      if (ac) setTimeout(function () { ac.abort(); }, 45000);
       return fetch(MAIL_, { method: 'POST', signal: ac ? ac.signal : undefined, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ '_subject': 'הזמנה מראש: מילון עברית · ' + v, '_template': 'table', '_captcha': 'false', '_replyto': m,
           'שם': n, 'טלפון': p, 'אימייל': m, 'עיר מגורים': v, 'מקור': src || '-' }) })
@@ -139,7 +139,7 @@
         };
         /* קודם מסמנים "לא נשלח", ורק אחרי הצלחה "נשלח" */
         var job = Promise.resolve(mark(false)).then(function () {
-          return mail().catch(function () { return wait(1500).then(mail); });
+          return mail();
         }).then(function () { return mark(true); }, function () {});
         Promise.race([job, wait(25000)]).then(finish, finish);
       }, function () {
