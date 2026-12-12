@@ -81,6 +81,11 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 .rz-date b { font-size:.98rem; font-weight:700; white-space:nowrap; }
 .rz-date b.sm { font-size:.8rem; }
 .rz-date span { font-size:.72rem; opacity:.85; white-space:nowrap; }
+/* כל הכרטיס לחיץ: הקישור של התיבה הכחולה נמתח על כל הכרטיס */
+.rz-item { position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.rz-date::after { content:''; position:absolute; inset:0; border-radius:10px; }
+.rz-date:focus { outline:none; } .rz-date:focus-visible::after { outline:2px solid var(--gold-dark); outline-offset:2px; }
+.rz-txt { position:relative; z-index:1; }
 .rz-intro { text-align:center; padding:34px 18px; color:var(--muted); font-size:.95rem; }
 .rz-intro b { display:block; font-family:'Frank Ruhl Libre',serif; color:var(--navy); font-size:1.15rem; font-weight:500; margin-bottom:4px; }
 /* כרטיסי סדרות בפתיחה */
