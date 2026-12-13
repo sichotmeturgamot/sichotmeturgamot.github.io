@@ -3,64 +3,81 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>הזמנה</title>
-<!-- דף נסתר: לא לקשר אליו, לא להכניס למפת האתר, ל-llms.txt או ל-IndexNow -->
-<meta name="robots" content="noindex, nofollow">
+<title>הסל וההזמנה</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="shop/shop.css?v=24">
+<style>.item .iname .tag{display:inline-block;margin-top:4px;background:#faf3e3;color:#6f5216;font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:999px}.hint.amz{background:#f7f7f9;border-radius:10px;padding:10px 14px}</style>
+<style>.oform .item .tag{position:static;display:inline-block;margin-top:6px;inset:auto}</style>
 </head>
 <body>
 <header class="hd"><div class="in">
   <a class="logo" href="shop.html"><i>ש</i>החנות</a>
-  <nav aria-label="החנות"><a href="shop-milonit.html">המילונית</a><a href="shop-milon.html">המילון המודפס</a><a href="/">לאתר ספר השיחות</a></nav>
-  <a class="cta" href="shop-waitlist.html">רשימת המתנה</a>
+  <nav aria-label="החנות"><a href="shop-milon.html">המילון המודפס</a><a href="shop-milon-en.html">המילון באנגלית</a><a href="shop-milonit.html">המילונית</a><a href="/">לאתר ספר השיחות</a></nav>
+  <a class="cta" href="shop-order.html">הסל<span class="cart-n" data-cart-count style="display:none"></span></a>
 </div></header>
 <main class="wrap">
-  <nav class="crumbs"><a href="shop.html">החנות</a><span>›</span>הזמנה</nav>
+  <nav class="crumbs"><a href="shop.html">החנות</a><span>›</span>הסל</nav>
   <div class="co-head">
-    <h1>הזמנה</h1>
-    <p>כרגע אין מוצרים להזמנה. המילון המודפס עדיין לא זמין, יהיה זמין בהמשך. המילונית עוד לא במלאי, ואפשר <a href="shop-waitlist.html">להצטרף לרשימת ההמתנה</a>.</p>
+    <h1>הסל</h1>
+    <p>בודקים מה בסל, ממלאים פרטים, ונהיה איתכם בקשר. אין תשלום בשלב ההזמנה.</p>
   </div>
 
-  <form id="order" class="oform" novalidate hidden>
+  <div class="odone" id="o-empty" hidden>
+    <h2>הסל ריק</h2>
+    <p>בוחרים מוצר בחנות ולוחצים "הוספה לסל".</p>
+    <a class="btn btn-dark" href="shop.html">לחנות</a>
+  </div>
+
+  <form id="order" class="oform" novalidate>
     <div class="co-main">
     <fieldset>
-      <legend>מה להזמין</legend>
-      <p class="hint">המילונית עוד לא במלאי. אפשר <a href="shop-waitlist.html">להצטרף לרשימת ההמתנה</a>.</p>
+      <legend>מה בסל</legend>
       <div class="item" data-key="milon">
         <span class="th book"><img src="shop/book-3d-p-720.webp?v=6" alt="" width="720" height="900"></span>
-        <span class="iname"><b>מילון אידיש–עברי לכתבי חב״ד</b><small>ספר מודפס, כריכה רכה</small></span>
+        <span class="iname"><b>מילון אידיש–עברי לכתבי חב״ד</b><small>ספר מודפס, כריכה רכה · 40 ש״ח</small></span>
         <span class="step"><button type="button" class="minus" aria-label="פחות ספרים">−</button><input name="q_milon" type="number" inputmode="numeric" min="0" max="50" value="0" aria-label="כמות מילון אידיש–עברי"><button type="button" class="plus" aria-label="עוד ספר">+</button></span>
       </div>
+      <div class="item" data-key="milonit">
+        <span class="th"><img src="shop/adv-main3-800.webp?v=24" alt="" width="800" height="581"></span>
+        <span class="iname"><b>המילונית</b><small>מילון כיס אלקטרוני · 175 ש״ח</small><span class="tag">הזמנה מראש</span></span>
+        <span class="step"><button type="button" class="minus" aria-label="פחות מילוניות">−</button><input name="q_milonit" type="number" inputmode="numeric" min="0" max="20" value="0" aria-label="כמות מילוניות"><button type="button" class="plus" aria-label="עוד מילונית">+</button></span>
+      </div>
+      <p class="hint" id="o-pre" hidden>המילונית היא בהזמנה מראש. נהיה איתכם בקשר כשהיא תגיע.</p>
       <p class="sum" id="o-sum" aria-live="polite"></p>
     </fieldset>
 
     <fieldset>
       <legend>פרטי המזמין</legend>
       <label for="o-name">שם מלא</label>
-      <input id="o-name" name="name" type="text" autocomplete="name" required>
+      <input id="o-name" name="name" type="text" autocomplete="name" maxlength="80" required>
       <label for="o-phone">טלפון</label>
-      <input id="o-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required>
+      <input id="o-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" dir="ltr" required>
       <label for="o-email">אימייל</label>
-      <input id="o-email" name="email" type="email" autocomplete="email" dir="ltr" required>
+      <input id="o-email" name="email" type="email" autocomplete="email" maxlength="120" dir="ltr" required>
+      <label for="o-city">עיר / יישוב</label>
+      <input id="o-city" name="city" type="text" autocomplete="address-level2" maxlength="60" required>
     </fieldset>
 
     <fieldset>
-      <legend>פרטי משלוח</legend>
-      <label class="pick"><input type="radio" name="delivery" value="משלוח" required checked><span><b>משלוח בדואר רשום</b><small>25 ש״ח. כ-10 ימי עסקים.</small></span></label>
-      <label class="pick"><input type="radio" name="delivery" value="איסוף עצמי מקריית מלאכי"><span><b>איסוף עצמי</b><small>מקריית מלאכי, בתיאום מראש</small></span></label>
+      <legend>איך לקבל</legend>
+      <label class="pick"><input type="radio" name="delivery" value="משלוח" required checked><span><b>משלוח בדואר רשום</b><small>25 ש״ח</small></span></label>
+      <label class="pick"><input type="radio" name="delivery" value="איסוף עצמי"><span><b>איסוף עצמי</b><small>בקריית מלאכי, קריית גת או באר שבע, בתיאום מראש</small></span></label>
+      <div id="pickup" hidden>
+        <p class="hint">מאיפה לאסוף?</p>
+        <label class="pick"><input type="radio" name="pickup" value="קריית מלאכי"><span><b>קריית מלאכי</b></span></label>
+        <label class="pick"><input type="radio" name="pickup" value="קריית גת"><span><b>קריית גת</b></span></label>
+        <label class="pick"><input type="radio" name="pickup" value="באר שבע"><span><b>באר שבע</b></span></label>
+      </div>
       <div id="addr">
-        <label for="o-city">עיר / יישוב</label>
-        <input id="o-city" name="city" type="text" autocomplete="address-level2">
         <div class="cols c-street">
-          <div><label for="o-street">רחוב</label><input id="o-street" name="street" type="text" autocomplete="address-line1"></div>
-          <div><label for="o-house">מספר בית</label><input id="o-house" name="house" type="text" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="o-street">רחוב</label><input id="o-street" name="street" type="text" autocomplete="address-line1" maxlength="80"></div>
+          <div><label for="o-house">מספר בית</label><input id="o-house" name="house" type="text" inputmode="numeric" autocomplete="off" maxlength="10"></div>
         </div>
         <div class="cols c-3">
-          <div><label for="o-apt">דירה</label><input id="o-apt" name="apt" type="text" inputmode="numeric" autocomplete="off"></div>
-          <div><label for="o-entr">כניסה <span class="opt">(רשות)</span></label><input id="o-entr" name="entrance" type="text" autocomplete="off"></div>
-          <div><label for="o-floor">קומה</label><input id="o-floor" name="floor" type="text" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="o-apt">דירה</label><input id="o-apt" name="apt" type="text" inputmode="numeric" autocomplete="off" maxlength="10"></div>
+          <div><label for="o-entr">כניסה <span class="opt">(רשות)</span></label><input id="o-entr" name="entrance" type="text" autocomplete="off" maxlength="10"></div>
+          <div><label for="o-floor">קומה</label><input id="o-floor" name="floor" type="text" inputmode="numeric" autocomplete="off" maxlength="10"></div>
         </div>
         <label for="o-zip">מיקוד</label>
         <input id="o-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="7" dir="ltr" class="short">
@@ -69,7 +86,7 @@
 
     <fieldset>
       <legend>הערות <span class="opt">(רשות)</span></legend>
-      <textarea id="o-notes" name="notes" rows="3" aria-label="הערות"></textarea>
+      <textarea id="o-notes" name="notes" rows="3" maxlength="300" aria-label="הערות"></textarea>
     </fieldset>
     </div>
 
@@ -81,15 +98,16 @@
     <details class="terms-text" id="o-terms-text">
       <summary>תנאי המשלוח</summary>
       <ul>
-        <li>משלוח בדואר רשום של דואר ישראל: 25 ש״ח, כ-10 ימי עסקים מאישור ההזמנה, למוצרים שבמלאי.</li>
+        <li>משלוח בדואר רשום של דואר ישראל: 25 ש״ח.</li>
         <li>אם אין איש בבית, הדואר משאיר הודעה והחבילה נאספת מסניף הדואר.</li>
-        <li>איסוף עצמי מקריית מלאכי, בתיאום מראש.</li>
+        <li>איסוף עצמי בקריית מלאכי, קריית גת או באר שבע, בתיאום מראש.</li>
+        <li>המילונית היא בהזמנה מראש, ונשלחת כשהיא מגיעה.</li>
       </ul>
     </details>
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p id="o-err" class="oerr" role="alert"></p>
         <button class="btn btn-dark btn-block" id="o-send" type="submit">שליחת ההזמנה</button>
-        <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>אין תשלום עכשיו. נחזור אליכם לאישור.</p>
+        <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>אין תשלום עכשיו. נהיה איתכם בקשר.</p>
       </div>
     </aside>
   </form>
@@ -97,45 +115,62 @@
   <div class="odone" id="o-done" hidden>
     <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>ההזמנה התקבלה</h2>
-    <p>תודה! נחזור אליכם בטלפון לאישור ההזמנה.</p>
+    <p>תודה! אין תשלום עכשיו. נהיה איתכם בקשר.</p>
     <a class="btn btn-ghost" href="shop.html">חזרה לחנות</a>
   </div>
 </main>
 <footer class="ft"><div class="wrap in">
   <span>החנות של ספר השיחות מתורגם ללה״ק</span>
-  <nav><a href="shop-milonit.html">המילונית</a><a href="shop-milon.html">המילון המודפס</a><a href="shop-milon-en.html">המילון באנגלית</a><a href="shop-waitlist.html">רשימת המתנה</a><a href="/">לאתר</a></nav>
+  <nav><a href="shop-milon.html">המילון המודפס</a><a href="shop-milon-en.html">המילון באנגלית</a><a href="shop-milonit.html">המילונית</a><a href="shop-order.html">הסל</a><a href="/">לאתר</a></nav>
 </div></footer>
-<script src="formsend.js?v=1"></script>
+<script src="shop/cart.js?v=1"></script>
 <script>
 (function () {
-  // כתובת להזמנות בלבד, דרך קוד FormSubmit (הכתובת עצמה לא מופיעה בדף)
-  var ENDPOINT = 'https://formsubmit.co/ajax/dcdf10d01f6fa52dae52d2f5e5f13344';
+  /* ההזמנות עוברות לאותו שרת של ההזמנה מראש (שומר כל הזמנה ושולח מייל מ-preorders@);
+     FormSubmit רק כגיבוי למייל, כמו בדף ההזמנה מראש */
+  var URL_ = 'https://sichos-feedback.doviber.workers.dev/?to=preorder';
+  var MAIL_ = 'https://formsubmit.co/ajax/dcdf10d01f6fa52dae52d2f5e5f13344';
+  var MAIL_URL_ = 'https://sichos-feedback.doviber.workers.dev/?to=preorder-mail';
 
   var form = document.getElementById('order');
   var err = document.getElementById('o-err');
   var send = document.getElementById('o-send');
   var addr = document.getElementById('addr');
 
-  // מחירים בש״ח. null = "מחיר בקרוב". לעדכן כאן כשהמחירים נקבעים.
-  var PRICES = { milon: 40 };
+  var PRICES = { milon: 40, milonit: 175 };
   var SHIP_PRICE = 25;
+  var NAMES = { milon: 'מילון אידיש–עברי (ספר)', milonit: 'המילונית (הזמנה מראש)' };
+  var PRODUCT = { milon: 'milon-he', milonit: 'milonit' };
+  var MAXQ = { milon: 50, milonit: 20 };
+  var src = (new URLSearchParams(location.search).get('src') || '').slice(0, 40);
 
-  var NAMES = { milon: 'מילון מודפס' };
   var totalBox = document.getElementById('o-total');
+  var sum = document.getElementById('o-sum');
   function shekel(n) { return n.toLocaleString('he-IL') + ' ש״ח'; }
-  // מחשב את שורות המחיר. total = null אם חסר מחיר למוצר שנבחר
+  function qty(k) { var n = parseInt(form.elements['q_' + k].value, 10); return n >= 0 ? n : 0; }
+  function setQty(k, n) { form.elements['q_' + k].value = Math.max(0, Math.min(MAXQ[k], n)); saveCart(); render(); }
+  function saveCart() {
+    if (!window.ShopCart) return;
+    var c = {}; Object.keys(NAMES).forEach(function (k) { c[k] = qty(k); }); ShopCart.set(c);
+  }
+  function showItems() {
+    var any = false;
+    Array.prototype.forEach.call(form.querySelectorAll('.item'), function (it) {
+      var on = qty(it.dataset.key) > 0; it.style.display = on ? '' : 'none'; if (on) any = true;
+    });
+    form.hidden = !any;
+    document.getElementById('o-empty').hidden = any;
+  }
+  function ship() { return form.delivery.value === 'משלוח'; }
   function pricing() {
-    var rows = [], total = 0, known = true, any = false;
+    var rows = [], total = 0, any = false;
     Object.keys(NAMES).forEach(function (k) {
       var n = qty(k); if (!n) return; any = true;
-      var pr = PRICES[k];
-      if (typeof pr === 'number') { rows.push([NAMES[k] + ' × ' + n, shekel(pr * n)]); total += pr * n; }
-      else { rows.push([NAMES[k] + ' × ' + n, 'מחיר בקרוב']); known = false; }
+      rows.push([NAMES[k] + ' × ' + n, shekel(PRICES[k] * n)]); total += PRICES[k] * n;
     });
-    var ship = form.delivery.value === 'משלוח';
-    rows.push(ship ? ['משלוח בדואר רשום', shekel(SHIP_PRICE)] : ['איסוף עצמי', 'ללא עלות']);
-    if (ship) total += SHIP_PRICE;
-    return { rows: rows, any: any, total: (any && known) ? total : null };
+    rows.push(ship() ? ['משלוח בדואר רשום', shekel(SHIP_PRICE)] : ['איסוף עצמי', 'ללא עלות']);
+    if (ship()) total += SHIP_PRICE;
+    return { rows: rows, any: any, total: any ? total : null };
   }
   function renderTotal() {
     var pc = pricing();
@@ -148,14 +183,11 @@
     });
     if (pc.total !== null) {
       var t = document.createElement('div'); t.className = 'trow tsum';
-      var a2 = document.createElement('span'); a2.textContent = 'סה״כ לתשלום';
+      var a2 = document.createElement('span'); a2.textContent = 'סה״כ';
       var b2 = document.createElement('span'); b2.textContent = shekel(pc.total);
       t.appendChild(a2); t.appendChild(b2); totalBox.appendChild(t);
     }
   }
-  var sum = document.getElementById('o-sum');
-  function qty(k) { var n = parseInt(form.elements['q_' + k].value, 10); return n >= 0 ? n : 0; }
-  function setQty(k, n) { form.elements['q_' + k].value = Math.max(0, Math.min(50, n)); render(); }
   function render() {
     var parts = [];
     Object.keys(NAMES).forEach(function (k) {
@@ -163,34 +195,35 @@
       form.querySelector('.item[data-key="' + k + '"]').classList.toggle('on', n > 0);
       if (n > 0) parts.push(NAMES[k] + ': ' + n);
     });
-    sum.textContent = parts.length ? 'בהזמנה: ' + parts.join(' · ') : 'עוד לא נבחר מוצר.';
-    if (form.delivery) renderTotal();
+    document.getElementById('o-pre').hidden = !qty('milonit');
+    sum.textContent = parts.length ? 'בסל: ' + parts.join(' · ') : '';
+    showItems();
+    renderTotal();
   }
   Array.prototype.forEach.call(form.querySelectorAll('.item'), function (it) {
     var k = it.dataset.key;
     it.querySelector('.minus').addEventListener('click', function () { setQty(k, qty(k) - 1); });
     it.querySelector('.plus').addEventListener('click', function () { setQty(k, qty(k) + 1); });
-    it.querySelector('input').addEventListener('input', render);
+    it.querySelector('input').addEventListener('input', function () { if (this.value === '') return; saveCart(); render(); });
   });
-  var p = new URLSearchParams(location.search).get('p');
-  if (p === 'milonit') { location.replace('shop-waitlist.html'); return; }
-  form.elements.q_milon.value = 1;
-  render();
+  /* הכמויות באות מהסל (shop/cart.js) */
+  var cart = window.ShopCart ? ShopCart.get() : {};
+  Object.keys(NAMES).forEach(function (k) { form.elements['q_' + k].value = Math.min(MAXQ[k], parseInt(cart[k], 10) || 0); });
 
   function syncAddr() {
-    var ship = form.delivery.value === 'משלוח';
-    addr.hidden = !ship;
-    form.street.required = ship; form.city.required = ship; form.house.required = ship; form.zip.required = ship;
+    addr.hidden = !ship();
+    document.getElementById('pickup').hidden = ship();
+    form.street.required = ship(); form.house.required = ship(); form.zip.required = ship();
     renderTotal();
   }
   Array.prototype.forEach.call(form.delivery, function (r) { r.addEventListener('change', syncAddr); });
-  syncAddr();
+  render(); syncAddr();
   document.getElementById('o-terms-open').addEventListener('click', function (e) {
     e.preventDefault(); var d = document.getElementById('o-terms-text'); d.open = true; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
+  var v = function (n) { return form.elements[n].value.replace(/\s+/g, ' ').trim(); };
   function addrLine() {
-    var v = function (n) { return form.elements[n].value.trim(); };
     var a = v('street') + ' ' + v('house');
     if (v('entrance')) a += ', כניסה ' + v('entrance');
     if (v('floor')) a += ', קומה ' + v('floor');
@@ -198,59 +231,79 @@
     return a + ', ' + v('city');
   }
   function fail(msg, el) { err.textContent = msg; if (el) el.focus(); return false; }
+  var wait = function (ms) { return new Promise(function (res) { setTimeout(res, ms); }); };
+
+  /* מייל גיבוי דרך FormSubmit, רק אם השרת לא שלח מייל בעצמו */
+  function mailCopy(o) {
+    var ac = window.AbortController ? new AbortController() : null;
+    if (ac) setTimeout(function () { ac.abort(); }, 45000);
+    return fetch(MAIL_, { method: 'POST', signal: ac ? ac.signal : undefined, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ '_subject': o.subject, '_template': 'table', '_captcha': 'false', '_replyto': o.email,
+        'מוצר': o.label, 'כמות': String(o.qty), 'שם': o.name, 'טלפון': o.phone, 'אימייל': o.email, 'עיר': o.city,
+        'קבלה': o.deliveryLabel, 'כתובת': o.address || '-', 'מיקוד': o.zip || '-', 'הערות': o.notes || '-', 'מקור': o.src || '-' }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (String(j && j.success) !== 'true') throw 0; return true; });
+  }
+  function sendOne(k, base) {
+    var o = Object.assign({}, base, { product: PRODUCT[k], qty: qty(k), label: NAMES[k],
+      subject: (k === 'milonit' ? 'הזמנה מראש: מילונית · ' : 'הזמנה: מילון עברית · ') + base.city });
+    return fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: o.name, phone: o.phone, email: o.email, city: o.city, src: o.src,
+        product: o.product, qty: o.qty, delivery: o.delivery, address: o.address, zip: o.zip, notes: o.notes, _honey: form._honey.value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw 0; return j; }); })
+      .then(function (j) {
+        if (j.mailed === true) return true;
+        var id = j.id;
+        var mark = function (ok) {
+          if (id) return fetch(MAIL_URL_, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id, ok: ok }) }).catch(function () {});
+        };
+        var job = Promise.resolve(mark(false)).then(function () { return mailCopy(o); })
+          .then(function () { return mark(true); }, function () {});
+        return Promise.race([job, wait(25000)]);
+      }, function () {
+        /* השרת לא זמין: לפחות מייל דרך FormSubmit */
+        return mailCopy(o);
+      });
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     err.textContent = '';
-    var lines = [], total = 0, bad = false;
+    var bad = false, total = 0;
     Object.keys(NAMES).forEach(function (k) {
-      var v = form.elements['q_' + k].value, n = parseInt(v, 10);
-      if (v !== '' && !(n >= 0 && n <= 50 && String(n) === v.trim())) bad = true;
-      if (n > 0) { lines.push(NAMES[k] + ': ' + n); total += n; }
+      var s = form.elements['q_' + k].value, n = parseInt(s, 10);
+      if (s !== '' && !(n >= 0 && n <= MAXQ[k] && String(n) === s.trim())) bad = true;
+      if (n > 0) total += n;
     });
-    if (bad) return fail('הכמות צריכה להיות מספר בין 0 ל-50.', form.elements.q_milon);
-    if (!total) return fail('בחרו כמות של לפחות ספר אחד.', form.elements.q_milon);
-    if (!form.elements.name.value.trim()) return fail('נא למלא שם.', form.elements.name);
-    if (form.phone.value.replace(/\D/g, '').length < 9) return fail('נא למלא מספר טלפון תקין.', form.phone);
-    if (!form.email.value.trim() || !form.email.checkValidity()) return fail('נא למלא כתובת אימייל תקינה.', form.email);
-    if (form.delivery.value === 'משלוח') {
-      if (!form.city.value.trim()) return fail('למשלוח צריך עיר או יישוב.', form.city);
-      if (!form.street.value.trim()) return fail('למשלוח צריך רחוב.', form.street);
-      if (!form.house.value.trim()) return fail('למשלוח צריך מספר בית.', form.house);
-      var z = form.zip.value.replace(/\D/g, '');
-      if (z.length !== 7) return fail('למשלוח צריך מיקוד של 7 ספרות.', form.zip);
+    if (bad) return fail('הכמות צריכה להיות מספר שלם.', form.elements.q_milon);
+    if (!total) return fail('בחרו לפחות מוצר אחד.', form.elements.q_milon);
+    if (v('name').length < 2) return fail('נא למלא שם מלא.', form.elements.name);
+    var d = form.phone.value.replace(/\D/g, '').length;
+    if (d < 9 || d > 15) return fail('נא למלא מספר טלפון תקין.', form.phone);
+    var m = form.email.value.replace(/\s/g, '');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return fail('נא למלא כתובת אימייל תקינה.', form.email);
+    if (v('city').length < 2) return fail('נא למלא עיר או יישוב.', form.city);
+    if (ship()) {
+      if (!v('street')) return fail('למשלוח צריך רחוב.', form.street);
+      if (!v('house')) return fail('למשלוח צריך מספר בית.', form.house);
+      if (form.zip.value.replace(/\D/g, '').length !== 7) return fail('למשלוח צריך מיקוד של 7 ספרות.', form.zip);
     }
+    if (!ship() && !form.pickup.value) return fail('נא לבחור מאיפה לאסוף.', form.pickup[0]);
     if (!form.terms.checked) return fail('יש לאשר את תנאי המשלוח.', form.terms);
-    if (!ENDPOINT) return fail('הטופס עוד לא פעיל. זו תצוגה מקדימה.');
 
-    var ship = form.delivery.value === 'משלוח';
-    var pc = pricing();
-    var data = {
-      'הזמנה': lines.join(' | '),
-            'מילון מודפס': String(qty('milon')),
-      'שם': form.elements.name.value.trim(),
-      'טלפון': form.phone.value.trim(),
-      'אימייל': form.email.value.trim(),
-      'קבלה': form.delivery.value,
-      'כתובת': ship ? addrLine() : '-',
-      'מיקוד': ship ? (form.zip.value.replace(/\D/g, '') || '-') : '-',
-      'הערות': form.notes.value.trim() || '-',
-      'פירוט מחיר': pc.rows.map(function (r) { return r[0] + ': ' + r[1]; }).join(' | '),
-      'סה״כ': pc.total !== null ? shekel(pc.total) : 'לא סופי (מחיר מוצר טרם נקבע)',
-      'אישור תנאי משלוח': 'כן',
-      '_subject': 'הזמנה חדשה מהאתר: ' + lines.join(', '),
-      '_template': 'table',
-      '_captcha': 'false',
-      '_honey': form._honey.value
-    };
+    var base = { name: v('name'), phone: v('phone'), email: m, city: v('city'), src: src,
+      delivery: ship() ? 'mail' : 'pickup', deliveryLabel: ship() ? 'משלוח בדואר רשום (25 ש״ח)' : 'איסוף עצמי ב' + form.pickup.value,
+      address: ship() ? addrLine() : 'איסוף עצמי: ' + form.pickup.value, zip: ship() ? form.zip.value.replace(/\D/g, '') : '', notes: v('notes') };
+    var keys = Object.keys(NAMES).filter(function (k) { return qty(k) > 0; });
     send.disabled = true; send.textContent = 'שולח…';
-    window.formSend(ENDPOINT, data).then(function () {
+    Promise.all(keys.map(function (k) { return sendOne(k, base); })).then(function () {
+      if (window.ShopCart) ShopCart.set({});
       form.hidden = true;
+      document.getElementById('o-empty').hidden = true;
       document.getElementById('o-done').hidden = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }).catch(function (e) {
+    }, function () {
       fail('השליחה לא הצליחה. נסו שוב בעוד רגע.');
-      var d = document.createElement('small'); d.className = 'edetail'; d.textContent = e && e.message ? e.message : ''; err.appendChild(d);
       send.disabled = false; send.textContent = 'שליחת ההזמנה';
     });
   });

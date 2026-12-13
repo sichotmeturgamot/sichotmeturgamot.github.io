@@ -58,6 +58,7 @@
     ['donate.html', 'תרומה', '<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 000-7.8z"/>'],
     ['about.html',  'אודות', '<circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/>'],
     ['feedback.html', 'פידבק', '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>'],
+    ['shop.html', 'חנות', '<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 016 0"/>'],
     ['#share', 'שיתוף והתקנה', '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>']
   ];
   if (RZLIVE) bItems.splice(2, 0, ['rayatz.html', 'תורת אדמו״ר הריי״ץ', '<g stroke-width="1.2"><g transform="rotate(10 5 20)"><rect x="2" y="4" width="3" height="16" rx=".5"/><path d="M2 8.5h3M2 15.5h3"/></g><rect x="9.2" y="4" width="3" height="16" rx=".5"/><path d="M9.2 8.5h3M9.2 15.5h3"/><rect x="14.2" y="4" width="3" height="16" rx=".5"/><path d="M14.2 8.5h3M14.2 15.5h3"/><rect x="19.2" y="4" width="3" height="16" rx=".5"/><path d="M19.2 8.5h3M19.2 15.5h3"/></g>']);
