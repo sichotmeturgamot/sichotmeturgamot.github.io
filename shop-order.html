@@ -62,6 +62,7 @@
     <fieldset>
       <legend>איך לקבל</legend>
       <label class="pick"><input type="radio" name="delivery" value="משלוח" required checked><span><b>משלוח בדואר רשום</b><small>25 ש״ח</small></span></label>
+      <label class="pick"><input type="radio" name="delivery" value="אקספרס"><span><b>דואר אקספרס</b><small>65 ש״ח, עד 2 ימי עסקים</small></span></label>
       <label class="pick"><input type="radio" name="delivery" value="איסוף עצמי"><span><b>איסוף עצמי</b><small>בקריית מלאכי, קריית גת או באר שבע, בתיאום מראש</small></span></label>
       <div id="pickup" hidden>
         <p class="hint">מאיפה לאסוף?</p>
@@ -99,6 +100,7 @@
       <summary>תנאי המשלוח</summary>
       <ul>
         <li>משלוח בדואר רשום של דואר ישראל: 25 ש״ח.</li>
+        <li>דואר אקספרס של דואר ישראל: 65 ש״ח, עד 2 ימי עסקים.</li>
         <li>אם אין איש בבית, הדואר משאיר הודעה והחבילה נאספת מסניף הדואר.</li>
         <li>איסוף עצמי בקריית מלאכי, קריית גת או באר שבע, בתיאום מראש.</li>
         <li>המילונית היא בהזמנה מראש, ונשלחת כשהיא מגיעה.</li>
@@ -138,7 +140,7 @@
   var addr = document.getElementById('addr');
 
   var PRICES = { milon: 40, milonit: 175 };
-  var SHIP_PRICE = 25;
+  var SHIP_PRICE = 25, EXPRESS_PRICE = 65;
   var NAMES = { milon: 'מילון אידיש–עברי (ספר)', milonit: 'המילונית (הזמנה מראש)' };
   var PRODUCT = { milon: 'milon-he', milonit: 'milonit' };
   var MAXQ = { milon: 50, milonit: 20 };
@@ -161,15 +163,16 @@
     form.hidden = !any;
     document.getElementById('o-empty').hidden = any;
   }
-  function ship() { return form.delivery.value === 'משלוח'; }
+  function express() { return form.delivery.value === 'אקספרס'; }
+  function ship() { return form.delivery.value === 'משלוח' || express(); }
   function pricing() {
     var rows = [], total = 0, any = false;
     Object.keys(NAMES).forEach(function (k) {
       var n = qty(k); if (!n) return; any = true;
       rows.push([NAMES[k] + ' × ' + n, shekel(PRICES[k] * n)]); total += PRICES[k] * n;
     });
-    rows.push(ship() ? ['משלוח בדואר רשום', shekel(SHIP_PRICE)] : ['איסוף עצמי', 'ללא עלות']);
-    if (ship()) total += SHIP_PRICE;
+    rows.push(express() ? ['דואר אקספרס', shekel(EXPRESS_PRICE)] : ship() ? ['משלוח בדואר רשום', shekel(SHIP_PRICE)] : ['איסוף עצמי', 'ללא עלות']);
+    if (ship()) total += express() ? EXPRESS_PRICE : SHIP_PRICE;
     return { rows: rows, any: any, total: any ? total : null };
   }
   function renderTotal() {
@@ -292,7 +295,7 @@
     if (!form.terms.checked) return fail('יש לאשר את תנאי המשלוח.', form.terms);
 
     var base = { name: v('name'), phone: v('phone'), email: m, city: v('city'), src: src,
-      delivery: ship() ? 'mail' : 'pickup', deliveryLabel: ship() ? 'משלוח בדואר רשום (25 ש״ח)' : 'איסוף עצמי ב' + form.pickup.value,
+      delivery: express() ? 'express' : ship() ? 'mail' : 'pickup', deliveryLabel: express() ? 'דואר אקספרס (65 ש״ח, עד 2 ימי עסקים)' : ship() ? 'משלוח בדואר רשום (25 ש״ח)' : 'איסוף עצמי ב' + form.pickup.value,
       address: ship() ? addrLine() : 'איסוף עצמי: ' + form.pickup.value, zip: ship() ? form.zip.value.replace(/\D/g, '') : '', notes: v('notes') };
     var keys = Object.keys(NAMES).filter(function (k) { return qty(k) > 0; });
     send.disabled = true; send.textContent = 'שולח…';
