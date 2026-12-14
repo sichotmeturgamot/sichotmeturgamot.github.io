@@ -202,14 +202,18 @@
   const html=String(k.text).replace(/\n\s*\n+/g,'\n').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
   $('ketaim-text').innerHTML=html;
   let url='';
-  if(k.file){
+  // קטע משיחה שעדיין לא עלתה לאתר: הקישור הוא לקהילת הווטסאפ
+  const comm=(k.link==='community'&&typeof WHATSAPP_URL!=='undefined'&&WHATSAPP_URL)?WHATSAPP_URL:'';
+  if(comm){
+    const a=$('ketaim-link'); a.href=comm; a.textContent='לקהילת הווטסאפ'; a.target='_blank'; a.rel='noopener'; a.style.display='';
+  } else if(k.file){
     url='read.html?file='+encodeURIComponent(k.file)+'&title='+encodeURIComponent(k.title||k.src)+(k.page?'&page='+k.page:'');
     $('ketaim-link').href=url; $('ketaim-link').style.display='';
   }
   // בשיתוף שולחים את דף השיחה (שגוגל מאנדקס), ולא את הקורא
   const sichaPage=f=>{ try{ for(const y of YEARS) for(const s of y.sichos) if(s.file===f&&s.hasPage&&!s.hidden) return location.origin+'/sichos/'+encodeURIComponent(f.replace(/^pdfs\//,'').replace(/\.pdf$/i,''))+'.html'; }catch(e){} return ''; };
-  const abs=(k.file&&sichaPage(k.file))||(url?new URL(url,location.href).href:location.origin+'/');
-  const msg='קטע משיחת '+(k.src||k.title)+':\n\n'+String(k.text).trim()+'\n\n🔗 לשיחה המלאה:\n'+abs;
+  const abs=comm||(k.file&&sichaPage(k.file))||(url?new URL(url,location.href).href:location.origin+'/');
+  const msg='קטע משיחת '+(k.src||k.title)+':\n\n'+String(k.text).trim()+'\n\n🔗 '+(comm?'לקהילה:':'לשיחה המלאה:')+'\n'+abs;
   $('ketaim-share').href='https://wa.me/?text='+encodeURIComponent(msg);
   if(window.QuoteImage){ const ib=$('ketaim-img'); ib.style.display=''; ib.onclick=()=>{ ib.disabled=true; QuoteImage.open({text:k.text, name:(k.src||k.title), link:abs, note:(byId[sched[iso]]===k&&k.note)||''}).catch(()=>{}).finally(()=>{ib.disabled=false;}); }; }
   $('ketaim-card').style.display='';
