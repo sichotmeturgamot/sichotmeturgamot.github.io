@@ -9,7 +9,7 @@
   var links = [
     ['index.html',     'ראשי'],
     ['sichos.html',    'שיחות מתורגמות'],
-    ['milon.html',     'מילון'],
+    ['milon.html',     'מילון יידיש⁠–⁠עברית'],
     ['stories.html',   'סיפורים ופתגמים'],
     ['ask.html',       'חיפוש'],
     ['subscribe.html', 'הצטרפות לעדכונים'],
@@ -51,7 +51,7 @@
   var bItems = [
     ['index.html',  'ראשי',   '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'],
     ['sichos.html', 'שיחות מתורגמות',  '<path d="M12 5c-2-1.5-5-2-8-2v16c3 0 6 .5 8 2 2-1.5 5-2 8-2V3c-3 0-6 .5-8 2z"/><path d="M12 5v16"/>'],
-    ['milon.html',  'מילון',  '<path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2z"/><path d="M9 7h6M9 11h6"/>'],
+    ['milon.html',  'מילון יידיש⁠–⁠עברית',  '<path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2z"/><path d="M9 7h6M9 11h6"/>'],
     ['ask.html',    'חיפוש', '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'],
     ['stories.html', 'סיפורים ופתגמים', '<path d="M7 8h10M7 12h7"/><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>'],
     ['subscribe.html', 'הצטרפות לעדכונים', '<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21a2 2 0 004 0"/>'],
