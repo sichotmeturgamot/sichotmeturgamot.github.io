@@ -1228,6 +1228,17 @@ const YEARS = [
         "hebDate": "ד׳ תשרי",
         "addedAt": "2026-12-16",
         "hasPage": true
+      },
+      {
+        "title": "ערב יוהכ\"פ אחר כיסוי הדם תש\"ט",
+        "subtitle": "",
+        "file": "pdfs/erev_yom_kippur_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "01-09",
+        "hebDate": "ט׳ תשרי",
+        "addedAt": "2026-12-16",
+        "hasPage": true
       }
     ]
   }
