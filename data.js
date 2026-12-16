@@ -1217,6 +1217,17 @@ const YEARS = [
         "hebDate": "ב׳ תשרי",
         "addedAt": "2026-12-16",
         "hasPage": true
+      },
+      {
+        "title": "ד' תשרי תש\"ט",
+        "subtitle": "",
+        "file": "pdfs/4_tishrei_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "01-04",
+        "hebDate": "ד׳ תשרי",
+        "addedAt": "2026-12-16",
+        "hasPage": true
       }
     ]
   }
