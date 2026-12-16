@@ -1195,6 +1195,17 @@ const YEARS = [
         "hebDate": "ב׳ תשרי",
         "addedAt": "2026-12-09",
         "hasPage": true
+      },
+      {
+        "title": "ליל ב' דר\"ה תש\"ט בסעודה",
+        "subtitle": "",
+        "file": "pdfs/leil_beis_rosh_hashana_seuda_5709.pdf",
+        "pages": 3,
+        "count": 1,
+        "sortDate": "01-02",
+        "hebDate": "ב׳ תשרי",
+        "addedAt": "2026-12-16",
+        "hasPage": true
       }
     ]
   }
