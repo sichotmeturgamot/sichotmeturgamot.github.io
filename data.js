@@ -1206,6 +1206,17 @@ const YEARS = [
         "hebDate": "ב׳ תשרי",
         "addedAt": "2026-12-16",
         "hasPage": true
+      },
+      {
+        "title": "יום ב' דר\"ה תש\"ט בסעודה",
+        "subtitle": "",
+        "file": "pdfs/yom_beis_rosh_hashana_seuda_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "01-02",
+        "hebDate": "ב׳ תשרי",
+        "addedAt": "2026-12-16",
+        "hasPage": true
       }
     ]
   }
