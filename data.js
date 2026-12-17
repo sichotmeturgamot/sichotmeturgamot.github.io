@@ -1250,6 +1250,17 @@ const YEARS = [
         "hebDate": "י״ד תשרי",
         "addedAt": "2026-12-17",
         "hasPage": true
+      },
+      {
+        "title": "יום שבת קודש, חול המועד סוכות תש\"ט בסעודה",
+        "subtitle": "",
+        "file": "pdfs/shabbos_chol_hamoed_sukkos_seuda_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "01-20",
+        "hebDate": "כ׳ תשרי",
+        "addedAt": "2026-12-17",
+        "hasPage": true
       }
     ]
   }
