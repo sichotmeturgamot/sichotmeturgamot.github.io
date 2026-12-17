@@ -1239,6 +1239,17 @@ const YEARS = [
         "hebDate": "ט׳ תשרי",
         "addedAt": "2026-12-16",
         "hasPage": true
+      },
+      {
+        "title": "ליל א' דחג הסוכות תש\"ט בסעודה",
+        "subtitle": "",
+        "file": "pdfs/leil_alef_sukkos_seuda_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "01-14",
+        "hebDate": "י״ד תשרי",
+        "addedAt": "2026-12-17",
+        "hasPage": true
       }
     ]
   }

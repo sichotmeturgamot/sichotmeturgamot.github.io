@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://sichotmeturgamot.com/sichos/index.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://sichotmeturgamot.com/sichos/moadim/sukkos.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -627,7 +627,12 @@
   </url>
   <url>
     <loc>https://sichotmeturgamot.com/sichos/erev_yom_kippur_5709.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sichotmeturgamot.com/sichos/leil_alef_sukkos_seuda_5709.html</loc>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>
