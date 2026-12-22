@@ -171,7 +171,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 
 <script src="rz-config.js?v=2"></script>
 <script src="rz-pdf.js?v=2"></script>
-<script src="rayatz-data.js?v=20261222g"></script>
+<script src="rayatz-data.js?v=20261222h"></script>
 <script src="rz-pmap.js?v=1"></script>
 <script src="data.js"></script>
 <script>window.SICHOS_DATA = YEARS;</script>
@@ -277,7 +277,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
       const extra = false;
       let P = S.parts.find(p => p.name === label); if (!P) { P = { name: label, extra, first: seq, items: [] }; S.parts.push(P); }
       sec.sichos.forEach(x => {
-        const it = Object.assign({}, x, { ro: x.src ? false : !!b.ro, book: x.src || b.id, series: sname, part: label, year: isYear ? sec.id : yearOfTitle(x.t), seq: seq++ });
+        const it = Object.assign({}, x, { ro: x.src ? false : !!b.ro, book: x.src || b.id, host: b.id, series: sname, part: label, year: isYear ? sec.id : yearOfTitle(x.t), seq: seq++ });
         it.month = x.m != null ? x.m : monthOf(x.t); if (!b.undated && !x.nd) ITEMS.push(it); P.items.push(it); ALL.push(it);
       });
     });
@@ -392,7 +392,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     h += '</div><div class="rz-area">';
     const multiY = new Set(P.items.map(i => i.year)).size > 1;
     warmBooks(P.items);
-    P.items.slice().sort((a, b) => (a.book === b.book ? 0 : ((a.ps != null ? a.ps : a.pdf) - (b.ps != null ? b.ps : b.pdf))) || a.pdf - b.pdf || a.seq - b.seq).forEach(x => { h += card(x, { year: multiY, inPart: true }); });
+    P.items.slice().sort((a, b) => { const bk = x => x.src ? x.host : x.book, kp = x => x.ord != null ? x.ord : x.pdf; return (bk(a) === bk(b) ? 0 : ((a.ps != null ? a.ps : a.pdf) - (b.ps != null ? b.ps : b.pdf))) || kp(a) - kp(b) || a.seq - b.seq; }).forEach(x => { h += card(x, { year: multiY, inPart: true }); });
     app.innerHTML = h + '</div></div>';
     bind();
     const ns = document.getElementById('rzs'); if (ns) ns.scrollLeft = keep.s;
