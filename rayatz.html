@@ -433,7 +433,9 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
   });
   const hit = (q, tok) => tok.length <= 2 ? q.indexOf(' ' + tok) >= 0 : q.indexOf(tok) >= 0;
   function runSearch(raw) {
-    const rts = raw.trim().split(/\s+/), toks = [], nv = [], strict = [], PGW = new Set(['עמוד', 'עמ', 'עמודים', 'דף']); let pg = 0;
+    const PGW = new Set(['עמוד', 'עמ', 'ע', 'עמודים', 'עמודה', 'דף', 'דפים', 'עמוד׳', 'page', 'p', 'pp']); let pg = 0;
+    // "ע'148" / "עמ׳148" / "עמוד148" נצמדו: מפרידים
+    const rts = raw.trim().replace(/(^|\s)(עמוד|עמ|ע)[״׳"'`.]?(?=\d)/g, '$1$2 ').split(/\s+/), toks = [], nv = [], strict = [];
     rts.forEach((r, i) => {
       const t = NQ(r); if (!t || STOP.has(t) || PGW.has(t)) return;
       const pre = i > 0 ? NQ(rts[i - 1]) : '', isH = /^[א-ת]+$/.test(t) && t.length <= 4;
@@ -459,7 +461,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     });
     res.sort((a, b) => b[0] - a[0] || a[1].seq - b[1].seq);
     const MAXR = 100;
-    let h = '<div class="rz-intro" style="padding:8px 0 12px">' + (res.length ? '<b style="font-size:1rem">' + (res.length === 1 ? 'תוצאה אחת' : res.length + ' תוצאות') + '</b>' + (res.length > MAXR ? 'מוצגות ' + MAXR + ' הראשונות. דייקו את החיפוש.' : '') : '<b>לא נמצאו תוצאות</b>נסו מילה אחרת, למשל שם פרשה, חודש או מספר אגרת.') + '</div>';
+    let h = '<div class="rz-intro" style="padding:8px 0 12px">' + (res.length ? '<b style="font-size:1rem">' + (res.length === 1 ? 'תוצאה אחת' : res.length + ' תוצאות') + '</b>' + (res.length > MAXR ? 'מוצגות ' + MAXR + ' הראשונות. דייקו את החיפוש.' : '') : '<b>לא נמצאו תוצאות</b>נסו מילה אחרת, למשל שם פרשה, חודש, מספר אגרת או עמוד (כמו: ע׳ 148).') + '</div>';
     res.slice(0, MAXR).forEach(r => { h += card(r[1], { year: true }); });
     app.innerHTML = h; app.scrollTop = 0;
   }
