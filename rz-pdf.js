@@ -77,7 +77,7 @@
       }
     }
     async function need(i0, i1) {   // מוודא שבלוקים [i0,i1) בדרך; מרחיב קדימה
-      var grow = runEnd[i0] || 3, want = Math.min(Math.max(i1, i0 + grow), last), miss = [], i;
+      var grow = runEnd[i0] || 4, want = Math.min(Math.max(i1, i0 + grow), last), miss = [], i;
       var idx = []; for (i = i0; i < want; i++) if (!mem[i]) idx.push(i);
       if (!idx.length) return;
       // סימון מיידי, כדי שבקשות מקבילות לא יורידו פעמיים
