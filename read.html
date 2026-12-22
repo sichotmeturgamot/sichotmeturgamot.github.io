@@ -99,7 +99,7 @@
     .bar, #hint, #actions, #toast, #msg, .textLayer { display: none !important; }
     #viewer { overflow: visible !important; height: auto !important; flex: none !important; }
     #pagesInner { display: block !important; width: auto !important; padding: 0 !important; margin: 0 !important; transform: none !important; }
-    .page { width: auto !important; height: auto !important; margin: 0 !important; break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; text-align: center; }
+    .page { width: auto !important; height: auto !important; aspect-ratio: auto !important; margin: 0 !important; break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; text-align: center; }
     .page:last-child { break-after: auto; page-break-after: auto; }
     .page canvas { width: auto !important; height: auto !important; max-width: 100% !important; max-height: 275mm !important; margin: 0 auto; box-shadow: none !important; }
   }
@@ -349,13 +349,21 @@ async function start(){
     baseW = Math.min(Math.max(viewer.clientWidth-16, 100), 820);  // רוחב קריאה נוח (במחשב לא נמתח לכל המסך)
     inner.style.width = (baseW*Z)+'px';
 
-    let target=null;
-    for (let n=1;n<=pdf.numPages;n++){
+    // קודם העמוד המבוקש (מהמפתח / מהחיפוש), אחריו העמודים הבאים, ובסוף אלה שלפניו.
+    const N = pdf.numPages, sp = (startPage>=1 && startPage<=N) ? startPage : 1;
+    const b1 = (await pdf.getPage(sp)).getViewport({scale:1}), shells=[];
+    for (let n=1;n<=N;n++){
+      const el=document.createElement('div'); el.className='page'; el.dataset.page=n; el.dataset.bw=b1.width;
+      el.style.aspectRatio=b1.width+'/'+b1.height; inner.appendChild(el); shells[n]=el;
+    }
+    if (sp>1) shells[sp].scrollIntoView({block:'start'});
+    const order=[]; for (let n=sp;n<=N;n++) order.push(n); for (let n=sp-1;n>=1;n--) order.push(n);
+    for (const n of order){
       const page = await pdf.getPage(n);
       const base = page.getViewport({scale:1});
       const midX = base.width/2;
 
-      const pageEl=document.createElement('div'); pageEl.className='page'; pageEl.dataset.page=n; pageEl.dataset.bw=base.width;
+      const pageEl=shells[n]; pageEl.dataset.bw=base.width; pageEl.style.aspectRatio=base.width+'/'+base.height;
 
       const canvas=document.createElement('canvas');
       pageEl.appendChild(canvas);
@@ -363,7 +371,6 @@ async function start(){
       const tlDiv=document.createElement('div'); tlDiv.className='textLayer';
       tlDiv.style.setProperty('--scale-factor',(baseW*Z)/base.width);
       pageEl.appendChild(tlDiv);
-      inner.appendChild(pageEl);
 
       const rec={page, canvas, base, task:null}; pageRecs.push(rec);
       await renderCanvas(rec);   // ציור ראשוני ברזולוציה של הרמה הנוכחית (Z=1 = חד)
@@ -399,12 +406,11 @@ async function start(){
         const ix = it.transform[4], ixe = ix + (it.width||0);
         buildWords(div, n, top, fh, n*100000+i, ix, ixe);
       });
-
-      if (startPage && n===startPage) target=pageEl;
     }
 
     // תיקון סדר מקומי: בתוך כל שורה רצופה (באותו גובה) — מסדרים מימין לשמאל (RTL).
     // שומר על סדר העמודות/הפסקאות המקורי של הקובץ, ומתקן רק שורות שהתהפכו בתוכן.
+    tokens.sort((x,y)=> x.page-y.page);   // הציור לא היה לפי סדר העמודים (המיון יציב: הסדר בתוך עמוד נשמר)
     let a=0;
     while (a < tokens.length){
       let z=a+1;
@@ -416,8 +422,6 @@ async function start(){
       a=z;
     }
     tokens.forEach((t,i)=>{ t.el.dataset.idx=i; });
-
-    if (target) target.scrollIntoView({block:'start'});
   } catch(err){
     showError('לא ניתן להציג את הקובץ כרגע. אפשר <a href="'+file+'">להוריד אותו ישירות</a>.<br><small style="opacity:.6">'+(err&&err.message?err.message:'')+'</small>');
   }
