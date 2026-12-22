@@ -107,7 +107,7 @@
   }
   // ---------- קריאה מהירה: עמוד = תמונת סריקה אחת, בבקשה אחת, בלי PDF.js ----------
   // ספרים שיש להם "מפתח עמודים" (rz-idx/<book>.json): היכן נמצאת תמונת כל עמוד בתוך ה-PDF.
-  var FAST = { 'ak-9': 1 };   // ספר: גרסת המפתח
+  var FAST = {'ak-10': 2, 'ak-11': 2, 'ak-12': 2, 'ak-13': 2, 'ak-14': 2, 'ak-2': 2, 'ak-4': 2, 'ak-5': 2, 'ak-6': 2, 'ak-7': 2, 'ak-8': 2, 'ak-9': 1, 'ld-1': 2, 'ld-2': 2, 'ld-3': 2, 'ld-4': 2, 'ld-5': 2, 'tartzab': 2, 'tartzag': 2};   // ספר: גרסת המפתח
   var fidx = {}, fbytes = {};
   function fastIndex(book) {
     if (!FAST[book]) return Promise.reject(new Error('no-index'));
