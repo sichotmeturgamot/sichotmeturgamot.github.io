@@ -165,6 +165,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 </nav>
 
 <script src="rz-config.js?v=2"></script>
+<script src="rz-pdf.js?v=1"></script>
 <script src="rayatz-data.js?v=20261116g"></script>
 <script src="data.js"></script>
 <script>window.SICHOS_DATA = YEARS;</script>
@@ -340,6 +341,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     h += '<div class="rz-body"><div class="rz-rail rz-months">';
     months.forEach(([m, n]) => { h += '<button class="year-chip' + (m === st.month ? ' active' : '') + '" data-m="' + m + '">' + (m === NOM ? 'ללא חודש' : MONTHS[m][0]) + '<small>' + n + '</small></button>'; });
     h += '</div><div class="rz-area">';
+    warmBooks(list);
     list.forEach(x => { h += card(x, { series: true }); });
     app.innerHTML = h + '</div></div>';
     bind();
@@ -364,11 +366,19 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     S.parts.forEach(p => { h += '<button class="year-chip' + (p === P ? ' active' : '') + '" data-p="' + esc(p.name) + '">' + esc(p.name.replace(/^ספר המאמרים\s*/, '')).replace(/([–\-])/g, '$1<wbr>') + '</button>'; });
     h += '</div><div class="rz-area">';
     const multiY = new Set(P.items.map(i => i.year)).size > 1;
+    warmBooks(P.items);
     P.items.slice().sort((a, b) => (a.book === b.book ? 0 : ((a.ps != null ? a.ps : a.pdf) - (b.ps != null ? b.ps : b.pdf))) || a.pdf - b.pdf || a.seq - b.seq).forEach(x => { h += card(x, { year: multiY, inPart: true }); });
     app.innerHTML = h + '</div></div>';
     bind();
     const ns = document.getElementById('rzs'); if (ns) ns.scrollLeft = keep.s;
     const np = document.querySelector('.rz-parts'); if (np) { np.scrollLeft = keep.pl; np.scrollTop = keep.pt; }
+  }
+  // מביאים מראש את תחילת הקובץ וסופו של הספר שברשימה (עד 2 ספרים), כדי שפתיחת עמוד תהיה מהירה
+  let wt = null;
+  function warmBooks(items) {
+    clearTimeout(wt);
+    const ids = [...new Set(items.filter(x => !x.href && x.book).map(x => x.book))].slice(0, 2);
+    wt = setTimeout(() => { if (window.RZPDF) ids.forEach(b => RZPDF.prefetch(b)); }, 350);
   }
   function bind() {
     app.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { st.year = b.dataset.y; st.month = null; go(); });

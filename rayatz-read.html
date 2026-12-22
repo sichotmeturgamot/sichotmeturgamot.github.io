@@ -103,6 +103,8 @@
 </div></div>
 
 <script src="rz-config.js?v=2"></script>
+<script src="rz-pdf.js?v=1"></script>
+<script>(function () { var b = new URLSearchParams(location.search).get("book"); if (b && window.RZ_CONFIG && RZ_CONFIG.live) RZPDF.prefetch(b); })();</script>
 <script src="rayatz-data.js?v=20261116g"></script>
 <script src="rayatz-auth.js?v=20261109a"></script>
 <script type="module">
@@ -184,115 +186,28 @@ const MAX_SIDE = IS_IOS ? 4000 : 8192, MAX_AREA = (IS_IOS ? 16 : 60) * 1024 * 10
 const dpr = window.devicePixelRatio || 1, clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 let pdf = null, baseW = 600, Z = 1, recs = [];
 
-// ---------- טעינה בטווחים: ראש וזנב הקובץ במקביל, בלי בקשה מלאה בהתחלה ----------
-// כל סבב לשרת יקר (סינון כשר מנתב דרך חו"ל), ולכן: מבקשים את תחילת הקובץ וסופו יחד, עוד לפני ש-pdf.js נטען,
-// ובזמן פתיחת העמוד המבוקש מביאים מראש גם את הנתח שאחריו.
-const CH = 1 << 17, SZK = 'rz-pdfsize:' + BOOK;
-// קוד הגישה והטווח בתוך הכתובת (?k= ו-?r=): בקשת GET פשוטה, שהדפדפן לא שולח לפניה בקשת בדיקה מקדימה (OPTIONS).
-// אם השרת עוד לא מכיר את זה (401) — חוזרים פעם אחת לדרך הישנה, בכותרות, ונשארים בה.
-let URLK = true;
-async function getK(path, rg) {   // rg: 'a-b' או '-n'
-  const key = getKey();
-  if (URLK && key) {
-    const r = await fetch(API + path + (rg ? '&r=' + rg : '') + '&k=' + encodeURIComponent(key), { cache: 'no-store' });
-    if (r.status !== 401) return r;
-    URLK = false;
-  }
-  const hd = { 'x-key': key }; if (rg) hd.Range = 'bytes=' + rg;
-  return fetch(API + path, { headers: hd, cache: 'no-store' });
-}
+// ---------- טעינה בטווחים (rz-pdf.js) ----------
 async function apiK(path) {
-  const r = await getK(path);
+  const r = await RZPDF.getK(path);
   if (r.status === 401) { try { localStorage.removeItem(KEYN); } catch (e) {} gate('הקוד שגוי. נסו שוב.'); throw new Error('unauthorized'); }
   return r.json();
 }
-// ---------- מטמון בדפדפן לנתחי ה-PDF: פתיחה חוזרת בלי רשת ----------
-// רק כשהעמוד פתוח לציבור. תוקף 3 ימים (אם הוחלף קובץ בשרת), ונמחק כשגודל הקובץ משתנה או כשהמטמון גדל מדי.
-const PC = 'rz-pdf-v1', PTTL = 3 * 864e5, PMAX = 800;
-const pcOn = () => !!(window.caches && window.RZ_CONFIG && window.RZ_CONFIG.live);
-const pcKey = (a, b) => '/__rzpdf/' + encodeURIComponent(BOOK) + '/' + (a === null ? 'tail-' + b : a + '-' + b);
-let pcSize = 0;   // גודל הקובץ כפי שנראה בטעינה הזו
-async function pcDrop() { try { const c = await caches.open(PC), pre = '/__rzpdf/' + encodeURIComponent(BOOK) + '/'; for (const q of await c.keys()) if (new URL(q.url).pathname.startsWith(pre)) await c.delete(q); } catch (e) {} }
-async function pcGet(a, b) {
-  if (!pcOn()) return null;
-  try {
-    const r = await (await caches.open(PC)).match(pcKey(a, b)); if (!r) return null;
-    const size = +r.headers.get('x-size'), at = +r.headers.get('x-a');
-    if (!size || Date.now() - r.headers.get('x-t') > PTTL || (pcSize && size !== pcSize)) return null;
-    const buf = new Uint8Array(await r.arrayBuffer()); if (!buf.length) return null;
-    pcSize = size; return { a: at, buf, size };
-  } catch (e) { return null; }
-}
-async function pcPut(a, b, R) {
-  if (!pcOn() || R.full) return;
-  try {
-    if (pcSize && R.size !== pcSize) await pcDrop();
-    pcSize = R.size;
-    const c = await caches.open(PC);
-    if ((await c.keys()).length >= PMAX) { await caches.delete(PC); return; }
-    await c.put(pcKey(a, b), new Response(R.buf.slice(), { headers: { 'x-a': String(R.a), 'x-size': String(R.size), 'x-t': String(Date.now()) } }));
-  } catch (e) {}
-}
-async function rangeGet(a, b) {   // a===null: b הבתים האחרונים
-  const hit = await pcGet(a, b); if (hit) { dl('cache ' + (a === null ? 'tail' : a + '-' + b)); return hit; }
-  const R = await netGet(a, b); pcPut(a, b, R); return R;
-}
-function netGet(a, b) {
-  return getK('/yid/pdf?book=' + BOOK, a === null ? '-' + b : a + '-' + b).then(async r => {
-    if (r.status === 401) { const e = new Error('unauthorized'); e.status = 401; throw e; }
-    if (r.status === 200) { const buf = new Uint8Array(await r.arrayBuffer()); return { a: 0, buf, size: buf.length, full: true }; }
-    if (r.status !== 206) throw new Error('pdf ' + r.status);
-    const m = /bytes (\d+)-(\d+)\/(\d+)/.exec(r.headers.get('Content-Range') || ''); if (!m) throw new Error('pdf no-range');
-    return { a: +m[1], buf: new Uint8Array(await r.arrayBuffer()), size: +m[3] };
-  });
-}
-function startRanged() {   // נקרא מיד בתחילת begin, במקביל לטעינת pdf.js
-  let known = 0; try { known = +localStorage.getItem(SZK) || 0; } catch (e) {}
-  const head = rangeGet(0, CH - 1);
-  const tail = (known > CH ? rangeGet(Math.floor((known - 1) / CH) * CH, known - 1) : rangeGet(null, CH)).catch(() => null);
-  head.catch(() => {});
-  return { head, tail, known };
-}
 async function openRanged(st) {
-  const H = await st.head;
-  if (H.full || H.buf.length >= H.size) return pdfjsLib.getDocument({ data: H.full ? H.buf : H.buf.slice(0, H.size) }).promise;
-  const size = H.size; pcSize = size; try { localStorage.setItem(SZK, String(size)); } catch (e) {}
-  dl('size ' + (size >> 10) + 'KB');
-  const store = [];   // {a, e, p}: נתחים שכבר בדרך או הגיעו (הזנב והנתח הבא)
-  const tA = Math.floor((size - 1) / CH) * CH;   // הנתח האחרון, כפי ש-pdf.js יבקש אותו
-  store.push({ a: tA, e: size, p: st.tail.then(T => T && T.size === size && T.a <= tA && T.a + T.buf.length === size ? T.buf.subarray(tA - T.a) : null) });
+  const H = await st.head, size = H.size; dl('size ' + (size >> 10) + 'KB');
+  if (H.buf.length >= size) return pdfjsLib.getDocument({ data: H.buf.slice(0, size) }).promise;
   let fail = null; const failP = new Promise((_, rej) => { fail = rej; }); failP.catch(() => {});
-  const net = async (a, e) => {
-    for (let i = 0; ; i++) {
-      try { const R = await rangeGet(a, e - 1); if (R.size !== size) { await pcDrop(); try { localStorage.removeItem(SZK); if (!sessionStorage.getItem('rz-rl')) { sessionStorage.setItem('rz-rl', '1'); location.reload(); } } catch (x) {} throw new Error('pdf changed'); } if (R.a !== a || R.buf.length !== e - a) throw new Error('pdf bad-range'); return R.buf; }
-      catch (err) { if (err.status === 401 || i >= 2) throw err; await new Promise(r => setTimeout(r, 500 * (i + 1))); }
-    }
+  const rd = RZPDF.reader(BOOK, H, st.tail, dl);
+  const onErr = async err => {   // הקובץ הוחלף בשרת: לנקות את המטמון ולטעון מחדש פעם אחת
+    if (err.changed) { await RZPDF.drop(BOOK); try { if (!sessionStorage.getItem('rz-rl')) { sessionStorage.setItem('rz-rl', '1'); location.reload(); return; } } catch (e) {} }
+    fail(err);
   };
-  const own = (a, e, p, tmp) => { const s = { a, e, p }; store.push(s); if (tmp) p.finally(() => { const i = store.indexOf(s); if (i >= 0) store.splice(i, 1); }).catch(() => {}); return s; };
-  const prefetch = (a) => {   // הנתח שאחרי, כל עוד העמוד הראשון עדיין לא הוצג
-    if (!warm || a >= size || store.some(s => a >= s.a && a < s.e)) return;
-    own(a, Math.min(a + CH, size), net(a, Math.min(a + CH, size)).catch(() => null), false);
-  };
-  async function serve(begin, end) {   // מה שכבר בדרך או הגיע — ממנו; השאר — בקשה אחת לכל רצף חסר
-    const parts = []; let a = begin;
-    while (a < end) {
-      const s = store.find(s => a >= s.a && a < s.e);
-      if (s) { const x = a, y = Math.min(end, s.e); parts.push(s.p.then(b => b && b.length === s.e - s.a ? b.subarray(x - s.a, y - s.a) : net(x, y))); a = y; continue; }
-      let y = end; for (const t of store) if (t.a > a && t.a < y) y = t.a;
-      parts.push(own(a, y, net(a, y), true).p); a = y;
-    }
-    prefetch(end);
-    const bs = await Promise.all(parts); if (bs.length === 1) return bs[0].slice();
-    const out = new Uint8Array(end - begin); let o = 0; for (const b of bs) { out.set(b, o); o += b.length; } return out;
-  }
   class RT extends pdfjsLib.PDFDataRangeTransport {
-    requestDataRange(begin, end) { serve(begin, end).then(b => this.onDataRange(begin, b), err => fail(err)); }
+    requestDataRange(begin, end) { rd.read(begin, end).then(b => this.onDataRange(begin, b), onErr); }
   }
-  const lt = pdfjsLib.getDocument({ range: new RT(size, H.buf), rangeChunkSize: CH, disableAutoFetch: true, disableStream: true });
+  const lt = pdfjsLib.getDocument({ range: new RT(size, H.buf.slice()), rangeChunkSize: 1 << 14, disableAutoFetch: true, disableStream: true });
   const doc = await Promise.race([lt.promise, failP]);
   doc._rzFail = failP; return doc;
 }
-let warm = true;
 
 async function renderCanvas(rec) {
   const t0 = performance.now();
@@ -410,7 +325,7 @@ copyBtn.onclick = async () => {
 async function begin() {
   if (started) return; if (!getKey() && !(window.RZ_CONFIG && window.RZ_CONFIG.live)) { gate(); return; }
   started = true; showLoader();
-  const st = startRanged();   // הבקשות יוצאות עכשיו, במקביל לטעינת pdf.js
+  const st = RZPDF.ends(BOOK);   // הבקשות יוצאות עכשיו, במקביל לטעינת pdf.js
   const sp0 = Math.max(startPage, 1), boxPre = (book && book.ro) ? null : apiK('/yid/boxes?book=' + BOOK + '&page=' + sp0 + '&v=2'); if (boxPre) boxPre.catch(() => {});
   try {
     await loadPdfjs();
@@ -447,7 +362,7 @@ async function begin() {
   viewer.scrollTop = target.offsetTop - inner.offsetTop - 6;
   trec.pdfPage = pgT; if (boxPre && trec.n === sp0) trec.pre = boxPre;
   loadBoxes(trec);
-  await renderCanvas(trec); warm = false; hideLoader();
+  await renderCanvas(trec); hideLoader();
   viewer.scrollTop = target.offsetTop - inner.offsetTop - 6;
   // תור ציור: עד 2 עמודים בבת אחת, קודם הקרוב ביותר למרכז המסך (כדי שלא יתחרו על רשת איטית)
   const want = new Set(); let active = 0;
