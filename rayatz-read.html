@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://sichos-translate.doviber.workers.dev" crossorigin>
+<link rel="modulepreload" href="/pdf.min.mjs">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>קריאה — תורת אדמו״ר הריי״ץ</title>
 <meta name="robots" content="noindex,nofollow">
@@ -204,7 +206,38 @@ async function apiK(path) {
   if (r.status === 401) { try { localStorage.removeItem(KEYN); } catch (e) {} gate('הקוד שגוי. נסו שוב.'); throw new Error('unauthorized'); }
   return r.json();
 }
-function rangeGet(a, b) {   // a===null: b הבתים האחרונים
+// ---------- מטמון בדפדפן לנתחי ה-PDF: פתיחה חוזרת בלי רשת ----------
+// רק כשהעמוד פתוח לציבור. תוקף 3 ימים (אם הוחלף קובץ בשרת), ונמחק כשגודל הקובץ משתנה או כשהמטמון גדל מדי.
+const PC = 'rz-pdf-v1', PTTL = 3 * 864e5, PMAX = 400;
+const pcOn = () => !!(window.caches && window.RZ_CONFIG && window.RZ_CONFIG.live);
+const pcKey = (a, b) => '/__rzpdf/' + encodeURIComponent(BOOK) + '/' + (a === null ? 'tail-' + b : a + '-' + b);
+let pcSize = 0;   // גודל הקובץ כפי שנראה בטעינה הזו
+async function pcDrop() { try { const c = await caches.open(PC), pre = '/__rzpdf/' + encodeURIComponent(BOOK) + '/'; for (const q of await c.keys()) if (new URL(q.url).pathname.startsWith(pre)) await c.delete(q); } catch (e) {} }
+async function pcGet(a, b) {
+  if (!pcOn()) return null;
+  try {
+    const r = await (await caches.open(PC)).match(pcKey(a, b)); if (!r) return null;
+    const size = +r.headers.get('x-size'), at = +r.headers.get('x-a');
+    if (!size || Date.now() - r.headers.get('x-t') > PTTL || (pcSize && size !== pcSize)) return null;
+    const buf = new Uint8Array(await r.arrayBuffer()); if (!buf.length) return null;
+    pcSize = size; return { a: at, buf, size };
+  } catch (e) { return null; }
+}
+async function pcPut(a, b, R) {
+  if (!pcOn() || R.full) return;
+  try {
+    if (pcSize && R.size !== pcSize) await pcDrop();
+    pcSize = R.size;
+    const c = await caches.open(PC);
+    if ((await c.keys()).length >= PMAX) { await caches.delete(PC); return; }
+    await c.put(pcKey(a, b), new Response(R.buf.slice(), { headers: { 'x-a': String(R.a), 'x-size': String(R.size), 'x-t': String(Date.now()) } }));
+  } catch (e) {}
+}
+async function rangeGet(a, b) {   // a===null: b הבתים האחרונים
+  const hit = await pcGet(a, b); if (hit) { dl('cache ' + (a === null ? 'tail' : a + '-' + b)); return hit; }
+  const R = await netGet(a, b); pcPut(a, b, R); return R;
+}
+function netGet(a, b) {
   return getK('/yid/pdf?book=' + BOOK, a === null ? '-' + b : a + '-' + b).then(async r => {
     if (r.status === 401) { const e = new Error('unauthorized'); e.status = 401; throw e; }
     if (r.status === 200) { const buf = new Uint8Array(await r.arrayBuffer()); return { a: 0, buf, size: buf.length, full: true }; }
@@ -223,7 +256,7 @@ function startRanged() {   // נקרא מיד בתחילת begin, במקביל �
 async function openRanged(st) {
   const H = await st.head;
   if (H.full || H.buf.length >= H.size) return pdfjsLib.getDocument({ data: H.full ? H.buf : H.buf.slice(0, H.size) }).promise;
-  const size = H.size; try { localStorage.setItem(SZK, String(size)); } catch (e) {}
+  const size = H.size; pcSize = size; try { localStorage.setItem(SZK, String(size)); } catch (e) {}
   dl('size ' + (size >> 10) + 'KB');
   const store = [];   // {a, e, p}: נתחים שכבר בדרך או הגיעו (הזנב והנתח הבא)
   const tA = Math.floor((size - 1) / CH) * CH;   // הנתח האחרון, כפי ש-pdf.js יבקש אותו
@@ -231,7 +264,7 @@ async function openRanged(st) {
   let fail = null; const failP = new Promise((_, rej) => { fail = rej; }); failP.catch(() => {});
   const net = async (a, e) => {
     for (let i = 0; ; i++) {
-      try { const R = await rangeGet(a, e - 1); if (R.a !== a || R.buf.length !== e - a) throw new Error('pdf bad-range'); return R.buf; }
+      try { const R = await rangeGet(a, e - 1); if (R.size !== size) { await pcDrop(); try { localStorage.removeItem(SZK); if (!sessionStorage.getItem('rz-rl')) { sessionStorage.setItem('rz-rl', '1'); location.reload(); } } catch (x) {} throw new Error('pdf changed'); } if (R.a !== a || R.buf.length !== e - a) throw new Error('pdf bad-range'); return R.buf; }
       catch (err) { if (err.status === 401 || i >= 2) throw err; await new Promise(r => setTimeout(r, 500 * (i + 1))); }
     }
   };
