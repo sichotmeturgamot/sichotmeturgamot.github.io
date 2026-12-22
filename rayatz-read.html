@@ -102,7 +102,7 @@
 </div></div>
 
 <script src="rz-config.js?v=2"></script>
-<script src="rz-pdf.js?v=3"></script>
+<script src="rz-pdf.js?v=4"></script>
 <script>(function () {   // מתחילים להוריד מיד, עוד לפני שאר הדף
   var q = new URLSearchParams(location.search), b = q.get("book"), pg = parseInt(q.get("page"), 10) || 1;
   if (!b || !(window.RZ_CONFIG && RZ_CONFIG.live)) return;
@@ -232,14 +232,31 @@ async function renderFast(rec) {   // עמוד מתמונת הסריקה עצמ�
   const g4 = rec.g4 || (rec.g4 = await RZPDF.fastBytes(BOOK, FASTI, rec.n));
   const t1 = performance.now();
   let tw = Math.round(baseW * Z * dpr), th = Math.round(tw * e[5] / e[4]);
-  const k = Math.min(MAX_SIDE / tw, MAX_SIDE / th, Math.sqrt(MAX_AREA / (tw * th)), e[2] / tw, 1);   // לא יותר מהרזולוציה של הסריקה
+  const R = e[7] || [0, 0, 1, 1];   // מיקום התמונה בעמוד (חלק יחסי: x, y מלמעלה, רוחב, גובה)
+  const k = Math.min(MAX_SIDE / tw, MAX_SIDE / th, Math.sqrt(MAX_AREA / (tw * th)), e[2] / (tw * R[2]), 1);   // לא יותר מהרזולוציה של הסריקה
   tw = Math.max(1, Math.floor(tw * k)); th = Math.max(1, Math.floor(th * k));
-  const r = await RZPDF.fastDraw(g4, FASTI, rec.n, tw, th);
+  const iw = Math.max(1, Math.round(tw * R[2])), ih = Math.max(1, Math.round(th * R[3]));
+  const PP = FASTI.P[e[6]];
+  let r, jb = null;
+  if (PP.J) {   // JBIG2: קובץ זעיר של עמוד אחד, ו-PDF.js מפענח רק אותו
+    const t2 = performance.now();
+    const glob = PP.G ? await RZPDF.fastRange(BOOK, FASTI, PP.G[0], PP.G[1], 'G' + e[6]) : null;
+    if (!pdfjsLib) await loadPdfjs();
+    const doc = await pdfjsLib.getDocument({ data: RZPDF.jbPdf(g4, glob, e[2], e[3], PP.inv) }).promise;
+    const pg = await doc.getPage(1), vp = pg.getViewport({ scale: iw / e[2] });
+    jb = document.createElement('canvas'); jb.width = iw; jb.height = ih;
+    const jx = jb.getContext('2d'); jx.fillStyle = '#fff'; jx.fillRect(0, 0, iw, ih);
+    await pg.render({ canvasContext: jx, viewport: vp }).promise; doc.destroy();
+    r = { dec: Math.round(performance.now() - t2), draw: 0 };
+  } else r = await RZPDF.fastDraw(g4, FASTI, rec.n, iw, ih);
   if (rec.tok !== tok || !rec.rendered) return;   // בינתיים הוחלף (זום) או ירד מהמסך
   rec.canvas.width = tw; rec.canvas.height = th;
-  rec.canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.px), tw, th), 0, 0);
+  const cx = rec.canvas.getContext('2d');
+  if (e[7]) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, tw, th); }
+  if (jb) cx.drawImage(jb, Math.round(tw * R[0]), Math.round(th * R[1]));
+  else cx.putImageData(new ImageData(new Uint8ClampedArray(r.px), iw, ih), Math.round(tw * R[0]), Math.round(th * R[1]));
   rec.el.classList.add('done');
-  dl('page ' + rec.n + ': bytes ' + (g4.length >> 10) + 'KB ' + Math.round(t1 - t0) + 'ms, decode ' + r.dec + 'ms, draw ' + r.draw + 'ms (' + tw + '×' + th + ')');
+  dl('page ' + rec.n + ': bytes ' + (g4.length >> 10) + 'KB ' + Math.round(t1 - t0) + 'ms, decode ' + r.dec + 'ms, draw ' + r.draw + 'ms (' + iw + '×' + ih + ')');
 }
 async function renderCanvas(rec) {
   if (FASTI) return renderFast(rec);
