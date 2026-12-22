@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://sichos-translate.doviber.workers.dev" crossorigin>
-<link rel="modulepreload" href="/pdf.min.mjs">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>קריאה — תורת אדמו״ר הריי״ץ</title>
 <meta name="robots" content="noindex,nofollow">
@@ -103,8 +102,13 @@
 </div></div>
 
 <script src="rz-config.js?v=2"></script>
-<script src="rz-pdf.js?v=1"></script>
-<script>(function () { var b = new URLSearchParams(location.search).get("book"); if (b && window.RZ_CONFIG && RZ_CONFIG.live) RZPDF.prefetch(b); })();</script>
+<script src="rz-pdf.js?v=2"></script>
+<script>(function () {   // מתחילים להוריד מיד, עוד לפני שאר הדף
+  var q = new URLSearchParams(location.search), b = q.get("book"), pg = parseInt(q.get("page"), 10) || 1;
+  if (!b || !(window.RZ_CONFIG && RZ_CONFIG.live)) return;
+  if (RZPDF.fast(b) && q.get("pdf") !== "1") { RZPDF.fastPrefetch(b, pg); var w = document.createElement("link"); w.rel = "prefetch"; w.href = "/rz-fast-worker.js?v=1"; document.head.appendChild(w); }
+  else { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = "/pdf.min.mjs"; document.head.appendChild(l); RZPDF.prefetch(b); }
+})();</script>
 <script src="rayatz-data.js?v=20261116g"></script>
 <script src="rayatz-auth.js?v=20261109a"></script>
 <script>
@@ -195,7 +199,7 @@ async function loadPdfjs() {
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const MAX_SIDE = IS_IOS ? 4000 : 8192, MAX_AREA = (IS_IOS ? 16 : 60) * 1024 * 1024;
 const dpr = window.devicePixelRatio || 1, clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-let pdf = null, baseW = 600, Z = 1, recs = [];
+let pdf = null, baseW = 600, Z = 1, recs = [], FASTI = null;   // FASTI: מפתח העמודים — קריאה מהירה בלי PDF.js
 
 // ---------- טעינה בטווחים (rz-pdf.js) ----------
 async function apiK(path) {
@@ -222,7 +226,23 @@ async function openRanged(st) {
   doc._rzFail = failP; return doc;
 }
 
+async function renderFast(rec) {   // עמוד מתמונת הסריקה עצמה: בקשה אחת, ציור ברקע
+  const t0 = performance.now(), e = FASTI.p[rec.n - 1], tok = rec.tok = (rec.tok || 0) + 1;
+  rec.rendered = true;
+  const g4 = rec.g4 || (rec.g4 = await RZPDF.fastBytes(BOOK, FASTI, rec.n));
+  const t1 = performance.now();
+  let tw = Math.round(baseW * Z * dpr), th = Math.round(tw * e[5] / e[4]);
+  const k = Math.min(MAX_SIDE / tw, MAX_SIDE / th, Math.sqrt(MAX_AREA / (tw * th)), e[2] / tw, 1);   // לא יותר מהרזולוציה של הסריקה
+  tw = Math.max(1, Math.floor(tw * k)); th = Math.max(1, Math.floor(th * k));
+  const r = await RZPDF.fastDraw(g4, FASTI, rec.n, tw, th);
+  if (rec.tok !== tok || !rec.rendered) return;   // בינתיים הוחלף (זום) או ירד מהמסך
+  rec.canvas.width = tw; rec.canvas.height = th;
+  rec.canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.px), tw, th), 0, 0);
+  rec.el.classList.add('done');
+  dl('page ' + rec.n + ': bytes ' + (g4.length >> 10) + 'KB ' + Math.round(t1 - t0) + 'ms, decode ' + r.dec + 'ms, draw ' + r.draw + 'ms (' + tw + '×' + th + ')');
+}
 async function renderCanvas(rec) {
+  if (FASTI) return renderFast(rec);
   const t0 = performance.now();
   if (!rec.pdfPage) rec.pdfPage = await pdf.getPage(rec.n);
   const t1 = performance.now();
@@ -238,7 +258,7 @@ async function renderCanvas(rec) {
   try { await task.promise; if (rec.task === task) rec.el.classList.add('done'); dl('page ' + rec.n + ': getPage ' + Math.round(t1 - t0) + 'ms, draw ' + Math.round(performance.now() - t1) + 'ms (' + rec.canvas.width + '×' + rec.canvas.height + ')'); } catch (e) { dl('page ' + rec.n + ' cancelled'); }
   if (rec.task === task) rec.task = null;
 }
-function dropCanvas(rec) { if (rec.task) { try { rec.task.cancel(); } catch (e) {} rec.task = null; } rec.canvas.width = 1; rec.canvas.height = 1; rec.rendered = false; rec.el.classList.remove('done'); }
+function dropCanvas(rec) { rec.tok = (rec.tok || 0) + 1; rec.g4 = null; if (rec.task) { try { rec.task.cancel(); } catch (e) {} rec.task = null; } rec.canvas.width = 1; rec.canvas.height = 1; rec.rendered = false; rec.el.classList.remove('done'); }
 
 // ---------- תיבות מילים (בלי טקסט) והדגשה ----------
 const sel = { lo: null, hi: null };      // מזהי מילים
@@ -338,9 +358,10 @@ copyBtn.onclick = async () => {
 async function begin() {
   if (started) return; if (!getKey() && !(window.RZ_CONFIG && window.RZ_CONFIG.live)) { gate(); return; }
   started = true; showLoader();
-  const st = RZPDF.ends(BOOK);   // הבקשות יוצאות עכשיו, במקביל לטעינת pdf.js
   const sp0 = Math.max(startPage, 1), boxPre = (book && book.ro) ? null : apiK('/yid/boxes?book=' + BOOK + '&page=' + sp0 + '&v=2'); if (boxPre) boxPre.catch(() => {});
-  try {
+  if (RZPDF.fast(BOOK) && params.get('pdf') !== '1') { try { FASTI = await RZPDF.fastIndex(BOOK); dl('fast index, ' + FASTI.p.length + ' pages'); } catch (e) { FASTI = null; dl('fast index failed'); } }
+  if (!FASTI) try {
+  const st = RZPDF.ends(BOOK);   // הבקשות יוצאות עכשיו, במקביל לטעינת pdf.js
     await loadPdfjs();
     const hdr = { 'x-key': getKey() };
     try { pdf = await openRanged(st); dl('doc ready, ' + pdf.numPages + ' pages'); }
@@ -358,12 +379,13 @@ async function begin() {
       pdf = await pdfjsLib.getDocument({ data: buf }).promise;
     }
   } catch (e) { fatal('לא ניתן לטעון את הקובץ כרגע. נסו לרענן.' + ' [' + String((e && e.message) || e).slice(0, 80) + ']'); return; }
-  const sp = clamp(startPage, 1, pdf.numPages), ratios = []; let pgT;
-  try { pgT = await (pdf._rzFail ? Promise.race([pdf.getPage(sp), pdf._rzFail]) : pdf.getPage(sp)); } catch (e) { fatal('לא ניתן לטעון את הקובץ כרגע. נסו לרענן.' + ' [' + String((e && e.message) || e).slice(0, 80) + ']'); return; }
-  { const v1 = pgT.getViewport({ scale: 1 }); const r1 = v1.width + '/' + v1.height; for (let k = 1; k <= pdf.numPages; k++) ratios[k] = r1; }
+  const NP = FASTI ? FASTI.p.length : pdf.numPages, sp = clamp(startPage, 1, NP), ratios = []; let pgT;
+  if (FASTI) FASTI.p.forEach((e, k) => { ratios[k + 1] = e[4] + '/' + e[5]; });
+  else try { pgT = await (pdf._rzFail ? Promise.race([pdf.getPage(sp), pdf._rzFail]) : pdf.getPage(sp)); } catch (e) { fatal('לא ניתן לטעון את הקובץ כרגע. נסו לרענן.' + ' [' + String((e && e.message) || e).slice(0, 80) + ']'); return; }
+  if (!FASTI) { const v1 = pgT.getViewport({ scale: 1 }); const r1 = v1.width + '/' + v1.height; for (let k = 1; k <= pdf.numPages; k++) ratios[k] = r1; }
   baseW = Math.min(viewer.clientWidth || 600, 900);
   inner.style.width = baseW + 'px';
-  for (let n = 1; n <= pdf.numPages; n++) {
+  for (let n = 1; n <= NP; n++) {
     const el = document.createElement('div'); el.className = 'page'; el.style.aspectRatio = ratios[n]; el.dataset.n = n;
     el.innerHTML = '<canvas></canvas><div class="hlayer"></div><div class="layer"></div>';
     inner.appendChild(el);
@@ -375,7 +397,11 @@ async function begin() {
   viewer.scrollTop = target.offsetTop - inner.offsetTop - 6;
   trec.pdfPage = pgT; if (boxPre && trec.n === sp0) trec.pre = boxPre;
   loadBoxes(trec);
-  await renderCanvas(trec); hideLoader();
+  if (FASTI) {   // אם הדרך המהירה נכשלה בעמוד הראשון — חוזרים לדרך הרגילה (PDF.js)
+    try { await renderFast(trec); }
+    catch (e) { dl('fast failed: ' + (e && e.message)); if (e && e.changed) try { await RZPDF.drop(BOOK); } catch (x) {} const u = new URL(location.href); u.searchParams.set('pdf', '1'); location.replace(u.href); return; }
+  } else await renderCanvas(trec);
+  hideLoader();
   viewer.scrollTop = target.offsetTop - inner.offsetTop - 6;
   // תור ציור: עד 2 עמודים בבת אחת, קודם הקרוב ביותר למרכז המסך (כדי שלא יתחרו על רשת איטית)
   const want = new Set(); let active = 0;

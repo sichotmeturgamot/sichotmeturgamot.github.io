@@ -105,8 +105,45 @@
       }
     };
   }
+  // ---------- קריאה מהירה: עמוד = תמונת סריקה אחת, בבקשה אחת, בלי PDF.js ----------
+  // ספרים שיש להם "מפתח עמודים" (rz-idx/<book>.json): היכן נמצאת תמונת כל עמוד בתוך ה-PDF.
+  var FAST = { 'ak-9': 1 };   // ספר: גרסת המפתח
+  var fidx = {}, fbytes = {};
+  function fastIndex(book) {
+    if (!FAST[book]) return Promise.reject(new Error('no-index'));
+    if (!fidx[book]) { fidx[book] = fetch('/rz-idx/' + encodeURIComponent(book) + '.json?v=' + FAST[book]).then(function (r) { if (!r.ok) throw new Error('idx ' + r.status); return r.json(); }); fidx[book].catch(function () { delete fidx[book]; }); }
+    return fidx[book];
+  }
+  async function fastBytes(book, I, n) {   // n: מספר עמוד (מ-1)
+    var e = I.p[n - 1]; if (!e) throw new Error('no-page');
+    var name = 'g' + n, k = book + '/' + name;
+    if (fbytes[k]) return fbytes[k];
+    return (fbytes[k] = (async function () {
+      var h = await cget(book, name); if (h && h.size === I.size && h.buf.length === e[1]) return h.buf;
+      for (var t = 0; ; t++) {
+        try {
+          var R = await net(book, e[0] + '-' + (e[0] + e[1] - 1));
+          if (R.size !== I.size) { var x = new Error('pdf changed'); x.changed = true; throw x; }
+          if (R.a !== e[0] || R.buf.length !== e[1]) throw new Error('bad-range');
+          cput(book, name, R.a, R.buf, R.size); return R.buf;
+        } catch (err) { if (err.status === 401 || err.changed || t >= 2) throw err; await new Promise(function (r) { setTimeout(r, 400 * (t + 1)); }); }
+      }
+    })()).catch(function (err) { delete fbytes[k]; throw err; });
+  }
+  var pool = [], jobs = {}, jid = 0;
+  function worker(i) {
+    if (!pool[i]) { pool[i] = new Worker('/rz-fast-worker.js?v=1'); pool[i].onmessage = function (ev) { var j = jobs[ev.data.id]; if (j) { delete jobs[ev.data.id]; ev.data.ok ? j.ok(ev.data) : j.no(new Error(ev.data.err)); } }; }
+    return pool[i];
+  }
+  function fastDraw(bytes, I, n, tw, th) {   // מחזיר פיקסלים (RGBA) בגודל tw×th
+    var e = I.p[n - 1], id = ++jid, w = worker(id % 2);
+    return new Promise(function (ok, no) { jobs[id] = { ok: ok, no: no }; var b = bytes.slice().buffer; w.postMessage({ id: id, bytes: b, W: e[2], H: e[3], P: I.P[e[6]], tw: tw, th: th }, [b]); });
+  }
   window.RZPDF = {
+    fast: function (book) { return !!FAST[book]; }, fastIndex: fastIndex, fastBytes: fastBytes, fastDraw: fastDraw,
+    // מהרשימה / מראש הדף: מפתח העמודים, ואם ידוע העמוד — גם הבתים שלו
+    fastPrefetch: function (book, page) { if (!FAST[book]) return; var p = fastIndex(book); p.catch(function () {}); if (page) p.then(function (I) { if (page >= 1 && page <= I.p.length) return fastBytes(book, I, page); }).catch(function () {}); },
     getK: getK, ends: getEnds, reader: Reader, drop: drop,
-    prefetch: function (book) { if (on() && !(navigator.connection && navigator.connection.saveData)) getEnds(book).head.catch(function () {}); }
+    prefetch: function (book) { if (FAST[book]) { if (!(navigator.connection && navigator.connection.saveData)) RZPDF.fastPrefetch(book); return; } if (on() && !(navigator.connection && navigator.connection.saveData)) getEnds(book).head.catch(function () {}); }
   };
 })();
