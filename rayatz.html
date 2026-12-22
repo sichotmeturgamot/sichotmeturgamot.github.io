@@ -90,6 +90,10 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 .rz-date::after { content:''; position:absolute; inset:0; border-radius:10px; }
 .rz-date:focus { outline:none; } .rz-date:focus-visible::after { outline:2px solid var(--gold-dark); outline-offset:2px; }
 .rz-txt { position:relative; z-index:1; }
+/* שיחה שיש לה גם תרגום מלא: כפתור שני, זהוב, ליד הכפתור הכחול של המקור */
+.rz-trbox { position:relative; z-index:1; text-decoration:none; flex:0 0 58px; height:60px; border-radius:10px; background:var(--gold); color:#fffdf9; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-family:'Frank Ruhl Libre',serif; line-height:1.15; padding:0 3px; transition:background .2s; }
+.rz-trbox b { font-size:.9rem; font-weight:700; } .rz-trbox span { font-size:.72rem; opacity:.95; white-space:nowrap; }
+.rz-trbox:hover, .rz-trbox:active { background:var(--gold-dark); }
 /* תחושת לחיצה: חץ קטן, הבהרה בנגיעה, הרמה בריחוף */
 .rz-item.rz-shown { transition:transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .15s ease; }
 .rz-chev { flex:0 0 auto; width:18px; height:18px; color:var(--gold-dark); opacity:.75; transition:transform .2s ease, opacity .2s; }
@@ -242,6 +246,13 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
           href: 'read.html?file=' + file + '&title=' + encodeURIComponent(hq(x.title)),
           txt: x.hasPage ? 'sichos/' + file.replace(/^pdfs\//, '').replace(/\.pdf$/i, '') + '.html' : '' });
       });
+      // שיחה מתורגמת שהמקור שלה כבר באתר: לא בנפרד, אלא כפתור "תרגום" ליד השיחה המקורית
+      const NT = t => String(t).replace(/[֑-ׇ]/g, '').replace(/[״׳"'`]/g, '').replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/[־\-–—,.:;()]/g, ' ').replace(/\s+/g, ' ').trim();
+      for (let k = sichos.length - 1; k >= 0; k--) {
+        const want = NT(sichos[k].t.split(' — ')[0]), hits = [];
+        RAYATZ.books.forEach(b => { if (b.series || /^(tr|he|ld)-/.test(b.id)) return; b.sections.forEach(sec => sec.sichos.forEach(o => { if (NT(o.t) === want) hits.push(o); })); });
+        if (hits.length === 1) { hits[0].trHref = sichos[k].href; sichos.splice(k, 1); }
+      }
       if (sichos.length) trBooks.push({ id: 'tr-' + yid, title: yid, pages: 0, ro: true, series: 'ספר השיחות', sections: [{ id: yid, sichos: sichos }] });
     });
     RAYATZ.books = RAYATZ.books.filter(b => b.id.indexOf('tr-') !== 0);
@@ -328,7 +339,8 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     if (x.txt) meta.push('<a class="rz-txt" href="' + esc(x.txt) + '">טקסט</a>');
     const tr = !x.ro && x.lang !== 'he' ? '<br><span class="rz-tr">זמין תרגום לעברית</span>' : '';
     const d = dateBox(x);
-    return '<div class="rz-item"><span class="rz-main"><h3>' + esc(showTitle(x, opt.inPart)) + '</h3><span class="rz-sub">' + meta.join(' · ') + tr + '</span></span>' + CHEV + '<a class="rz-date" href="' + href(x) + '" aria-label="פתח"><b' + (d[0].length > 6 ? ' class="sm"' : '') + '>' + esc(d[0]) + '</b>' + (d[1] ? '<span>' + esc(d[1]) + '</span>' : '') + '</a></div>';
+    const trb = x.trHref ? '<a class="rz-trbox" href="' + esc(x.trHref) + '" title="קריאת השיחה המתורגמת ללשון הקודש"><b>תרגום</b><span>ללה״ק</span></a>' : '';
+    return '<div class="rz-item"><span class="rz-main"><h3>' + esc(showTitle(x, opt.inPart)) + '</h3><span class="rz-sub">' + meta.join(' · ') + tr + '</span></span>' + CHEV + trb + '<a class="rz-date" href="' + href(x) + '" aria-label="פתח"><b' + (d[0].length > 6 ? ' class="sm"' : '') + '>' + esc(d[0]) + '</b>' + (d[1] ? '<span>' + esc(d[1]) + '</span>' : '') + '</a></div>';
   }
   // ---------- לפי שנים ----------
   function viewYears() {
