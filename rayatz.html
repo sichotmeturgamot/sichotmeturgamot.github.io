@@ -171,7 +171,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 
 <script src="rz-config.js?v=2"></script>
 <script src="rz-pdf.js?v=2"></script>
-<script src="rayatz-data.js?v=20261222c"></script>
+<script src="rayatz-data.js?v=20261222d"></script>
 <script src="rz-pmap.js?v=1"></script>
 <script src="data.js"></script>
 <script>window.SICHOS_DATA = YEARS;</script>
@@ -252,7 +252,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
       for (let k = sichos.length - 1; k >= 0; k--) {
         const want = NT(sichos[k].t.split(' — ')[0]), hits = [];
         RAYATZ.books.forEach(b => { if (b.series || /^(tr|he|ld)-/.test(b.id)) return; b.sections.forEach(sec => sec.sichos.forEach(o => { if (o.trk ? NT(o.trk) === NT(sichos[k].t) : NT(o.t) === want) hits.push(o); })); });
-        if (hits.length === 1) { hits[0].trHref = sichos[k].href; sichos.splice(k, 1); }
+        if (hits.length === 1) { if (hits[0].nopg) hits[0].href = sichos[k].href; else hits[0].trHref = sichos[k].href; sichos.splice(k, 1); }
       }
       if (sichos.length) trBooks.push({ id: 'tr-' + yid, title: yid, pages: 0, ro: true, series: 'ספר השיחות', sections: [{ id: yid, sichos: sichos }] });
     });
@@ -326,7 +326,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
   const CHEV = '<svg class="rz-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   // מספרי עמודים כפי שמודפסים בספר (באותיות), כדי שמי שמחפש "עמ' רכ" ימצא. רק בסדרות שמספרי העמודים בהן נבדקו מול הסריקה
   // ספרים שמספרי העמודים בהם נבדקו מול הסריקה. אגרות קודש — באותיות (כמו בספר); ספר השיחות (אידיש) ולקוטי דיבורים — בספרות
-  const PAGEDRE = /^(ak-|ld-|tarpaf-|tarpach-|tartza[vbgdh]|he-|zk-|zy-|my-|mm-568[2-6]|tashu-)/, paged = it => PAGEDRE.test(it.book || '') && it.ps > 0 && !it.nd;
+  const PAGEDRE = /^(ak-|ld-|tarpaf-|tarpach-|tartza[vbgdh]|he-|zk-|zy-|my-|mm-568[2-6]|tashu-)/, paged = it => PAGEDRE.test(it.book || '') && it.ps > 0 && !it.nd && !it.nopg;
   const HN = n => { const a = [[400, 'ת'], [300, 'ש'], [200, 'ר'], [100, 'ק'], [90, 'צ'], [80, 'פ'], [70, 'ע'], [60, 'ס'], [50, 'נ'], [40, 'מ'], [30, 'ל'], [20, 'כ'], [10, 'י'], [9, 'ט'], [8, 'ח'], [7, 'ז'], [6, 'ו'], [5, 'ה'], [4, 'ד'], [3, 'ג'], [2, 'ב'], [1, 'א']]; let o = ''; n = +n;
     while (n >= 400) { o += 'ת'; n -= 400; } if (n === 15) return o + 'טו'; if (n === 16) return o + 'טז';
     for (const [v, c] of a) if (v < 400) while (n >= v) { if (n === 15 || n === 16) { o += n === 15 ? 'טו' : 'טז'; n = 0; break; } o += c; n -= v; } return o; };
