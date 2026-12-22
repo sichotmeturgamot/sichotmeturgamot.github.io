@@ -171,7 +171,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 
 <script src="rz-config.js?v=2"></script>
 <script src="rz-pdf.js?v=2"></script>
-<script src="rayatz-data.js?v=20261222e"></script>
+<script src="rayatz-data.js?v=20261222f"></script>
 <script src="rz-pmap.js?v=1"></script>
 <script src="data.js"></script>
 <script>window.SICHOS_DATA = YEARS;</script>
@@ -252,7 +252,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
       for (let k = sichos.length - 1; k >= 0; k--) {
         const want = NT(sichos[k].t.split(' — ')[0]), hits = [];
         RAYATZ.books.forEach(b => { if (b.series || /^(tr|he|ld)-/.test(b.id)) return; b.sections.forEach(sec => sec.sichos.forEach(o => { if (o.trk ? NT(o.trk) === NT(sichos[k].t) : NT(o.t) === want) hits.push(o); })); });
-        if (hits.length === 1) { if (hits[0].nopg) hits[0].href = sichos[k].href; else hits[0].trHref = sichos[k].href; sichos.splice(k, 1); }
+        if (hits.length === 1) { if (hits[0].nopg && !hits[0].src) hits[0].href = sichos[k].href; else hits[0].trHref = sichos[k].href; sichos.splice(k, 1); }
       }
       if (sichos.length) trBooks.push({ id: 'tr-' + yid, title: yid, pages: 0, ro: true, series: 'ספר השיחות', sections: [{ id: yid, sichos: sichos }] });
     });
@@ -266,6 +266,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
   const cleanPart = s => s.replace(/^(לקוטי דיבורים|ספר השיחות|ספר הזכרונות|ספר המאמרים|אגרות קודש|רשימות|קונטרס)\s*-?\s*/, '').trim();
   let seq = 0;
   RAYATZ.books.forEach(b => {
+    if (b.hidden) return;   // ספר "מקור" בלבד (למשל חוברות קה״ת): הפריטים שלו מוצגים בתוך הכרכים לפי שנה
     const sname = serOf(b);
     let S = SERIES.find(s => s.name === sname); if (!S) { S = { name: sname, parts: [] }; SERIES.push(S); }
     b.sections.forEach(sec => {
@@ -275,7 +276,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
       const extra = false;
       let P = S.parts.find(p => p.name === label); if (!P) { P = { name: label, extra, first: seq, items: [] }; S.parts.push(P); }
       sec.sichos.forEach(x => {
-        const it = Object.assign({}, x, { ro: !!b.ro, book: b.id, series: sname, part: label, year: isYear ? sec.id : yearOfTitle(x.t), seq: seq++ });
+        const it = Object.assign({}, x, { ro: x.src ? false : !!b.ro, book: x.src || b.id, series: sname, part: label, year: isYear ? sec.id : yearOfTitle(x.t), seq: seq++ });
         it.month = x.m != null ? x.m : monthOf(x.t); if (!b.undated && !x.nd) ITEMS.push(it); P.items.push(it); ALL.push(it);
       });
     });
