@@ -197,8 +197,10 @@ async function openRanged(st) {
   if (H.buf.length >= size) return pdfjsLib.getDocument({ data: H.buf.slice(0, size) }).promise;
   let fail = null; const failP = new Promise((_, rej) => { fail = rej; }); failP.catch(() => {});
   const rd = RZPDF.reader(BOOK, H, st.tail, dl);
+  let rl = false;
   const onErr = async err => {   // הקובץ הוחלף בשרת: לנקות את המטמון ולטעון מחדש פעם אחת
-    if (err.changed) { await RZPDF.drop(BOOK); try { if (!sessionStorage.getItem('rz-rl')) { sessionStorage.setItem('rz-rl', '1'); location.reload(); return; } } catch (e) {} }
+    if (rl) return;
+    if (err.changed) { rl = true; await RZPDF.drop(BOOK); try { if (!sessionStorage.getItem('rz-rl')) { sessionStorage.setItem('rz-rl', '1'); location.reload(); return; } } catch (e) {} rl = false; }
     fail(err);
   };
   class RT extends pdfjsLib.PDFDataRangeTransport {
