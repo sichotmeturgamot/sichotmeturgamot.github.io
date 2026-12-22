@@ -171,7 +171,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 
 <script src="rz-config.js?v=2"></script>
 <script src="rz-pdf.js?v=2"></script>
-<script src="rayatz-data.js?v=20261222a"></script>
+<script src="rayatz-data.js?v=20261222b"></script>
 <script src="data.js"></script>
 <script>window.SICHOS_DATA = YEARS;</script>
 <script src="rayatz-auth.js?v=20261109a"></script>
@@ -325,11 +325,11 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
   const CHEV = '<svg class="rz-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   // מספרי עמודים כפי שמודפסים בספר (באותיות), כדי שמי שמחפש "עמ' רכ" ימצא. רק בסדרות שמספרי העמודים בהן נבדקו מול הסריקה
   // ספרים שמספרי העמודים בהם נבדקו מול הסריקה. אגרות קודש — באותיות (כמו בספר); ספר השיחות (אידיש) ולקוטי דיבורים — בספרות
-  const PAGEDRE = /^(ak-|ld-|tarpaf-|tarpach-|tartza[vbgdh])/, paged = it => PAGEDRE.test(it.book || '') && it.ps > 0 && !it.nd;
+  const PAGEDRE = /^(ak-|ld-|tarpaf-|tarpach-|tartza[vbgdh]|he-|zk-|zy-|my-|mm-568[2-6])/, paged = it => PAGEDRE.test(it.book || '') && it.ps > 0 && !it.nd;
   const HN = n => { const a = [[400, 'ת'], [300, 'ש'], [200, 'ר'], [100, 'ק'], [90, 'צ'], [80, 'פ'], [70, 'ע'], [60, 'ס'], [50, 'נ'], [40, 'מ'], [30, 'ל'], [20, 'כ'], [10, 'י'], [9, 'ט'], [8, 'ח'], [7, 'ז'], [6, 'ו'], [5, 'ה'], [4, 'ד'], [3, 'ג'], [2, 'ב'], [1, 'א']]; let o = ''; n = +n;
     while (n >= 400) { o += 'ת'; n -= 400; } if (n === 15) return o + 'טו'; if (n === 16) return o + 'טז';
     for (const [v, c] of a) if (v < 400) while (n >= v) { if (n === 15 || n === 16) { o += n === 15 ? 'טו' : 'טז'; n = 0; break; } o += c; n -= v; } return o; };
-  const pagesOf = x => { if (!paged(x)) return ''; const f = /^ak-/.test(x.book) ? HN : String; return 'עמ׳ ' + f(x.ps) + (x.pe > x.ps ? '–' + f(x.pe) : ''); };
+  const pagesOf = x => { if (!paged(x)) return ''; const f = /^(ak-|he-|mm-)/.test(x.book) ? HN : String; return 'עמ׳ ' + f(x.ps) + (x.pe > x.ps ? '–' + f(x.pe) : ''); };
   function card(x, opt) {
     const meta = [];
     if (x.w) meta.push('<b class="rz-when">' + esc(x.w) + '</b>');
@@ -427,29 +427,33 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     const am = /^אגרת\s+([א-ת״׳"']+)/.exec(it.t);
     if (am) { it.num = yn(am[1].replace(/[״׳"']/g, '')); alias = 'אגרת ' + it.num; }
     else if (it.d && it.d[0] === 'פרק' && it.d[1]) { it.num = yn(String(it.d[1]).replace(/[״׳"']/g, '')); alias = 'פרק ' + it.num; }
-    { const vm = /כרך ([א-ת״׳]+)/.exec(it.part || ''); if (vm) alias += ' ח' + NQ(vm[1]) + ' חלק ' + NQ(vm[1]); if (it.series === 'אגרות קודש') alias += ' אגק'; }   // "ח״יד" = כרך י״ד, כמו בציון מקורות
+    { const pt = it.part || '', vm = /(?:כרך|חלק) ([א-ת״׳']+)/.exec(pt) || /(?:^|\s)ח[״"]([א-ת]{1,2})(?=$|[\s,(])/.exec(pt);
+      if (vm) { alias += ' ח' + NQ(vm[1]) + ' חלק ' + NQ(vm[1]) + ' כרך ' + NQ(vm[1]); it.vol = yn(NQ(vm[1])); } if (it.series === 'אגרות קודש') alias += ' אגק'; }   // "ח״יד" = כרך י״ד, כמו בציון מקורות
     it.tq = ' ' + NQ(it.t) + ' ';
     it.q = ' ' + NQ([it.t, it.series, it.part, it.year || '', (it.d || []).join(' '), alias].join(' ')) + ' ';
   });
   const hit = (q, tok) => tok.length <= 2 ? q.indexOf(' ' + tok) >= 0 : q.indexOf(tok) >= 0;
   function runSearch(raw) {
-    const PGW = new Set(['עמוד', 'עמ', 'ע', 'עמודים', 'עמודה', 'דף', 'דפים', 'עמוד׳', 'page', 'p', 'pp']); let pg = 0;
+    const PGW = new Set(['עמוד', 'עמ', 'ע', 'עמודים', 'עמודה', 'דף', 'דפים', 'עמוד׳', 'page', 'p', 'pp']); let pg = 0, vol = 0;
     // "ע'148" / "עמ׳148" / "עמוד148" נצמדו: מפרידים
     const rts = raw.trim().replace(/(^|\s)(עמוד|עמ|ע)[״׳"'`.]?(?=\d)/g, '$1$2 ').split(/\s+/), toks = [], nv = [], strict = [];
     rts.forEach((r, i) => {
       const t = NQ(r); if (!t || STOP.has(t) || PGW.has(t)) return;
-      const pre = i > 0 ? NQ(rts[i - 1]) : '', isH = /^[א-ת]+$/.test(t) && t.length <= 4;
-      if (PGW.has(pre) && (/^\d{1,4}$/.test(t) || isH)) { pg = /^\d+$/.test(t) ? +t : yn(t); if (pg) return; }   // "עמ׳ רכ" / "עמוד 220": האגרת שבעמוד הזה
+      const pre = i > 0 ? NQ(rts[i - 1]) : '', isH = /^[א-ת]+$/.test(t) && t.length <= 4, nxt = i + 1 < rts.length ? NQ(rts[i + 1]) : '';
+      if (PGW.has(pre) && (/^\d{1,4}$/.test(t) || isH)) { pg = /^\d+$/.test(t) ? +t : yn(t); if (pg) return; }
+      if ((t === 'חלק' || t === 'כרך') && /^([א-ת]{1,3}|\d{1,2})$/.test(nxt)) return;   // "חלק א" / "כרך יד": מסנן לפי כרך
+      if ((pre === 'חלק' || pre === 'כרך') && (/^\d{1,2}$/.test(t) || (isH && t.length <= 3))) { const v = /^\d+$/.test(t) ? +t : yn(t); if (v) { vol = v; return; } }   // "עמ׳ רכ" / "עמוד 220": האגרת שבעמוד הזה
       const cand = isH && (/[״׳"']/.test(r) || pre === 'פרק' || pre === 'אגרת');
       toks.push(t); nv.push(cand ? yn(t) : 0); strict.push(cand && (pre === 'פרק' || pre === 'אגרת'));
     });
     const seg = document.querySelector('.seg-toggle');
-    if (!toks.length && !pg) { if (seg) seg.style.display = ''; draw(); return; }
+    if (!toks.length && !pg && !vol) { if (seg) seg.style.display = ''; draw(); return; }
     if (seg) seg.style.display = 'none';
     const res = [];
     ALL.forEach(it => {
       let sc = 0;
       if (pg) { if (!(paged(it) && it.ps <= pg && pg <= it.pe)) return; sc += 3; }
+      if (vol && it.vol !== vol) return;
       for (let k = 0; k < toks.length; k++) {
         const t = toks[k];
         if (/^\d+$/.test(t) && it.num === +t) { sc += 6; continue; }
