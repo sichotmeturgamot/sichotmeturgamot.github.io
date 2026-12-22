@@ -107,6 +107,17 @@
 <script>(function () { var b = new URLSearchParams(location.search).get("book"); if (b && window.RZ_CONFIG && RZ_CONFIG.live) RZPDF.prefetch(b); })();</script>
 <script src="rayatz-data.js?v=20261116g"></script>
 <script src="rayatz-auth.js?v=20261109a"></script>
+<script>
+/* pdf.js מצייר עמוד במנות קצרות, ומחכה לרענון מסך בין מנה למנה. במכשיר עמוס זה מוסיף שניות.
+   כאן כל מנה ממשיכה מיד בתור הרגיל של הדפדפן (המסך נשאר מגיב), בלי לחכות לרענון. */
+(function () {
+  if (!window.MessageChannel) return;
+  var q = new Map(), id = 0, mc = new MessageChannel();
+  mc.port1.onmessage = function (e) { var f = q.get(e.data); if (f) { q.delete(e.data); f(performance.now()); } };
+  window.requestAnimationFrame = function (f) { q.set(++id, f); mc.port2.postMessage(id); return id; };
+  window.cancelAnimationFrame = function (i) { q.delete(i); };
+})();
+</script>
 <script type="module">
 const API = 'https://sichos-translate.doviber.workers.dev';
 const params = new URLSearchParams(location.search);
