@@ -171,7 +171,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 
 <script src="rz-config.js?v=2"></script>
 <script src="rz-pdf.js?v=2"></script>
-<script src="rayatz-data.js?v=20261222f"></script>
+<script src="rayatz-data.js?v=20261222g"></script>
 <script src="rz-pmap.js?v=1"></script>
 <script src="data.js"></script>
 <script>window.SICHOS_DATA = YEARS;</script>
@@ -252,6 +252,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
       for (let k = sichos.length - 1; k >= 0; k--) {
         const want = NT(sichos[k].t.split(' — ')[0]), hits = [];
         RAYATZ.books.forEach(b => { if (b.series || /^(tr|he|ld)-/.test(b.id)) return; b.sections.forEach(sec => sec.sichos.forEach(o => { if (o.trk ? NT(o.trk) === NT(sichos[k].t) : NT(o.t) === want) hits.push(o); })); });
+        { const tk = hits.filter(o => o.trk); if (tk.length === 1) hits.splice(0, hits.length, tk[0]); }   // התאמה מפורשת (trk) גוברת על התאמת כותרת
         if (hits.length === 1) { if (hits[0].nopg && !hits[0].src) hits[0].href = sichos[k].href; else hits[0].trHref = sichos[k].href; sichos.splice(k, 1); }
       }
       if (sichos.length) trBooks.push({ id: 'tr-' + yid, title: yid, pages: 0, ro: true, series: 'ספר השיחות', sections: [{ id: yid, sichos: sichos }] });
