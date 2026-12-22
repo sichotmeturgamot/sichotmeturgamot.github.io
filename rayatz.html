@@ -344,7 +344,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     if (x.txt) meta.push('<a class="rz-txt" href="' + esc(x.txt) + '">טקסט</a>');
     const tr = !x.ro && x.lang !== 'he' ? '<br><span class="rz-tr">זמין תרגום לעברית</span>' : '';
     const d = dateBox(x);
-    const trb = x.trHref ? '<a class="rz-trbox" href="' + esc(x.trHref) + '" title="קריאת השיחה המתורגמת ללשון הקודש"><b>תרגום</b><span>ללה״ק</span></a>' : '';
+    const trb = x.trHref ? '<a class="rz-trbox" href="' + esc(x.trHref) + '" title="קריאת השיחה המתורגמת ללשון הקודש"><b>מתורגם</b><span>ללה״ק</span></a>' : '';
     return '<div class="rz-item"><span class="rz-main"><h3>' + esc(showTitle(x, opt.inPart)) + '</h3><span class="rz-sub">' + meta.join(' · ') + tr + '</span></span>' + CHEV + trb + '<a class="rz-date" href="' + href(x) + '" aria-label="פתח"><b' + (d[0].length > 6 ? ' class="sm"' : '') + '>' + esc(d[0]) + '</b>' + (d[1] ? '<span>' + esc(d[1]) + '</span>' : '') + '</a></div>';
   }
   // ---------- לפי שנים ----------
