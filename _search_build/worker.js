@@ -219,10 +219,10 @@ async function gEmail(cred) {
 }
 
 // ===== המילון: החיפוש נעשה כאן, והקובץ המלא לא נמסר לדפדפן =====
-const M_KEY = 'dictionary/milon_en.txt', M_TOP = 80, M_MIN = 150, M_DAY = 4000;
-const M_OPEN = true;   // שלב מעבר: true = הכתובת הישנה עוד מוסרת את כל הקובץ. אחרי שהדפים החדשים באוויר: false
+const M_KEY = 'dictionary/milon_en.txt', M_TOP = 80, M_WORDS = 30, M_MIN = 150, M_DAY = 4000;   // בדקה: 30 מילים (דב, 27.12.2026), ולא יותר מ-150 פניות
+const M_OPEN = false;   // הקובץ המלא חסום (27.12.2026). true = הכתובת הישנה מוסרת את כולו
 let MIL = null, milChk = 0;
-const mDay = new Map();
+const mDay = new Map(), mHits = new Map();
 function milNorm(s) {   // זהה ל-normalize() שב-milon.html
   s = s.replace(/[\u05B0-\u05C7]/g, '').replace(/\(ר\.\)/g, '').replace(/ײ/g, 'יי').replace(/ױ/g, 'וי').replace(/װ/g, 'וו');
   s = s.replace(/[׳״'"\u00AD\-־ ]/g, '').replace(/וו/g, 'ו').replace(/עה/g, 'ע');
@@ -309,13 +309,16 @@ function milTrivia(M) {   // רשימה קבועה של 300 מילים, תמיד
   const ok = L.filter(e => seen[e.n] === 1 && !e.h.includes(';') && e.h.length <= 24), step = Math.max(1, Math.floor(ok.length / 300));
   return (M.T = { r: ok.filter((_, i) => i % step === 0).slice(0, 300).map(e => [e.y, e.h]) });
 }
-function milLimit(req) {   // הגבלת כמות לכל כתובת, נגד הורדה של כל המילון
-  const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now(), day = Math.floor(now / 864e5), k = ip + '#m';
-  const arr = (hits.get(k) || []).filter(t => now - t < 60000), d = mDay.get(ip);
+function milLimit(req, q) {   // הגבלת כמות לכל כתובת, נגד הורדה של כל המילון. q ריק = הכנה בלבד, לא נספר כמילה
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now(), day = Math.floor(now / 864e5);
+  const arr = (mHits.get(ip) || []).filter(x => now - x.t < 60000), d = mDay.get(ip);
   const c = d && d[0] === day ? d[1] : 0;
-  if (arr.length >= M_MIN || c >= M_DAY) return false;
-  arr.push(now); hits.set(k, arr); mDay.set(ip, [day, c + 1]);
-  if (hits.size > 5000) hits.clear();
+  // הקלדת אותיות של אותה מילה היא חיפוש אחד: המשך או מחיקה של מה שנשלח בחמש השניות האחרונות
+  const same = x => x.q && now - x.t < 5000 && Math.abs(x.q.length - q.length) <= 2 && (x.q.startsWith(q) || q.startsWith(x.q));
+  const fresh = !!q && !arr.some(same);
+  if (arr.length >= M_MIN || c >= M_DAY || (fresh && arr.filter(x => x.n).length >= M_WORDS)) return false;
+  arr.push({ t: now, q, n: fresh }); mHits.set(ip, arr); mDay.set(ip, [day, c + 1]);
+  if (mHits.size > 5000) mHits.clear();
   if (mDay.size > 20000) mDay.clear();
   return true;
 }
@@ -339,7 +342,7 @@ export default {
       const P = url.searchParams, jh = { ...h, 'Cache-Control': 'private, max-age=60' };
       if (P.has('w') || P.has('d') || P.has('t')) {        // חיפוש: רק מהאתר עצמו, עם הגבלת כמות
         if (!origin) return json({ error: 'forbidden' }, 403, h);
-        if (!milLimit(req)) return json({ error: 'יותר מדי חיפושים, נסו שוב בעוד דקה' }, 429, h);
+        if (!milLimit(req, (P.get('w') || P.get('d') || '').slice(0, 60))) return json({ error: 'יותר מדי חיפושים, נסו שוב בעוד דקה' }, 429, h);
         try {
           const M = await loadMilon(ctx);
           if (P.has('t')) return json(milTrivia(M), 200, jh);
