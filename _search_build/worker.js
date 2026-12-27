@@ -218,6 +218,108 @@ async function gEmail(cred) {
   return null;
 }
 
+// ===== המילון: החיפוש נעשה כאן, והקובץ המלא לא נמסר לדפדפן =====
+const M_KEY = 'dictionary/milon_en.txt', M_TOP = 80, M_MIN = 150, M_DAY = 4000;
+const M_OPEN = true;   // שלב מעבר: true = הכתובת הישנה עוד מוסרת את כל הקובץ. אחרי שהדפים החדשים באוויר: false
+let MIL = null, milChk = 0;
+const mDay = new Map();
+function milNorm(s) {   // זהה ל-normalize() שב-milon.html
+  s = s.replace(/[\u05B0-\u05C7]/g, '').replace(/\(ר\.\)/g, '').replace(/ײ/g, 'יי').replace(/ױ/g, 'וי').replace(/װ/g, 'וו');
+  s = s.replace(/[׳״'"\u00AD\-־ ]/g, '').replace(/וו/g, 'ו').replace(/עה/g, 'ע');
+  if (s.endsWith('ען')) s = s.slice(0, -2) + 'ן';
+  if (s.endsWith('יג')) s = s.slice(0, -1) + 'ק';
+  return s;
+}
+async function milFetch() {
+  const o = await DATA.get(M_KEY, MIL ? { onlyIf: { etagDoesNotMatch: MIL.etag } } : undefined);
+  if (!o) throw new Error('milon missing');
+  if (!o.body) return;                                    // לא השתנה
+  const E = [];
+  for (const l of (await o.text()).split('\n')) {
+    const a = l.indexOf('|'); if (a < 0) continue;
+    const b = l.indexOf('|', a + 1), y = l.slice(0, a);
+    E.push({ k: milNorm(y), y, h: b < 0 ? l.slice(a + 1) : l.slice(a + 1, b), e: b < 0 ? '' : l.slice(b + 1) });
+  }
+  MIL = { etag: o.etag, E, D: null, T: null };
+}
+async function loadMilon(ctx) {
+  const now = Date.now();
+  if (!MIL) { await milFetch(); milChk = now; }
+  else if (now - milChk > 60000) { milChk = now; ctx.waitUntil(milFetch().catch(() => {})); }   // בדיקת עדכון ברקע, בלי לעכב את הגולש
+  return MIL;
+}
+const milCmp = new Intl.Collator('he').compare;
+function milSearch(M, q) {
+  const st = [], co = [];
+  for (const e of M.E) { const p = e.k.indexOf(q); if (p === 0) st.push(e); else if (p > 0) co.push(e); }
+  st.sort((a, b) => a.k.length - b.k.length || milCmp(a.k, b.k));
+  if (st.length < M_TOP) co.sort((a, b) => milCmp(a.k, b.k));
+  return { n: st.length + co.length, r: st.concat(co).slice(0, M_TOP).map(e => [e.y, e.h, e.e]) };
+}
+// הדגמת המילונית: אותו חיפוש כמו בקושחה (מדויק, תחילית, כתיב אחר), עד 8 תוצאות
+function devNorm(s) {
+  s = s.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '').replace(/\(ר\.\)/g, '');
+  s = s.replace(/ײ/g, 'יי').replace(/ױ/g, 'וי').replace(/װ/g, 'וו').replace(/[׳״'"\u00AD\- ]/g, '');
+  s = s.replace(/עה/g, 'ע').replace(/ייי/g, 'יי').replace(/ווו/g, 'וו');
+  if (s.endsWith('ען')) s = s.slice(0, -2) + 'ן';
+  if (s.endsWith('יג')) s = s.slice(0, -1) + 'ק';
+  return s;
+}
+function editDist(a, b, maxD) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const curr = [i]; let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      rowMin = Math.min(rowMin, curr[j]);
+    }
+    if (rowMin > maxD) return maxD + 1;
+    prev = curr;
+  }
+  return prev[b.length];
+}
+const skel = s => s.replace(/[אהעיו]/g, '');
+function milDev(M) {
+  return M.D || (M.D = M.E.map(e => ({ y: e.y.trim(), h: e.h.trim(), n: devNorm(e.y.trim()) })).filter(e => e.y && e.h)
+    .sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0)));
+}
+function devSearch(M, target) {
+  const L = milDev(M), q = devNorm(target), qs = skel(q); let res = [], p = [], a = false;
+  if (!q) return { r: [], a };
+  for (const e of L) {
+    if (e.n === q) { if (res.length < 8) res.push(e); }
+    else if (e.n.startsWith(q) && !res.length && p.length < 8) p.push(e);
+  }
+  if (!res.length && !p.length && q.length >= 2) {
+    const sk = [];
+    for (const e of L) {
+      if (!e.n || e.n[0] !== q[0]) continue;
+      if (qs.length >= 2 && skel(e.n) === qs) { if (sk.length < 8) sk.push(e); }
+      else if (p.length < 8 && Math.abs(e.n.length - q.length) <= 2 && editDist(e.n, q, 2) <= 2) p.push(e);
+    }
+    if (sk.length) p = sk;
+  }
+  if (!res.length && !p.length && qs.length >= 2) for (const e of L) if (p.length < 8 && skel(e.n) === qs) p.push(e);
+  if (!res.length && p.length) { res = p; a = true; }
+  return { r: res.map(e => [e.y, e.h]), a };
+}
+function milTrivia(M) {   // רשימה קבועה של 300 מילים, תמיד אותן מילים
+  if (M.T) return M.T;
+  const L = milDev(M), seen = {}; for (const e of L) seen[e.n] = (seen[e.n] || 0) + 1;
+  const ok = L.filter(e => seen[e.n] === 1 && !e.h.includes(';') && e.h.length <= 24), step = Math.max(1, Math.floor(ok.length / 300));
+  return (M.T = { r: ok.filter((_, i) => i % step === 0).slice(0, 300).map(e => [e.y, e.h]) });
+}
+function milLimit(req) {   // הגבלת כמות לכל כתובת, נגד הורדה של כל המילון
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', now = Date.now(), day = Math.floor(now / 864e5), k = ip + '#m';
+  const arr = (hits.get(k) || []).filter(t => now - t < 60000), d = mDay.get(ip);
+  const c = d && d[0] === day ? d[1] : 0;
+  if (arr.length >= M_MIN || c >= M_DAY) return false;
+  arr.push(now); hits.set(k, arr); mDay.set(ip, [day, c + 1]);
+  if (hits.size > 5000) hits.clear();
+  if (mDay.size > 20000) mDay.clear();
+  return true;
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (env.DATA) DATA = env.DATA;
@@ -233,7 +335,20 @@ export default {
     }
     if (origin && !ALLOWED.includes(origin)) return json({ error: 'forbidden' }, 403, h);
 
-    if (url.searchParams.get('mode') === 'milon') {          // קובץ המילון מ-R2 — הדפדפן בודק עדכון בכל טעינה (ETag)
+    if (url.searchParams.get('mode') === 'milon') {
+      const P = url.searchParams, jh = { ...h, 'Cache-Control': 'private, max-age=60' };
+      if (P.has('w') || P.has('d') || P.has('t')) {        // חיפוש: רק מהאתר עצמו, עם הגבלת כמות
+        if (!origin) return json({ error: 'forbidden' }, 403, h);
+        if (!milLimit(req)) return json({ error: 'יותר מדי חיפושים, נסו שוב בעוד דקה' }, 429, h);
+        try {
+          const M = await loadMilon(ctx);
+          if (P.has('t')) return json(milTrivia(M), 200, jh);
+          if (P.has('d')) return json(devSearch(M, P.get('d').slice(0, 60)), 200, jh);
+          const q = P.get('w').slice(0, 60);
+          return json(q ? milSearch(M, q) : { n: 0, r: [] }, 200, jh);   // בלי מילה: רק הכנה של המילון בזיכרון
+        } catch (e) { return json({ error: 'המילון אינו זמין כרגע' }, 503, h); }
+      }
+      if (!M_OPEN) return json({ error: 'gone' }, 410, h);          // קובץ המילון מ-R2 — הדפדפן בודק עדכון בכל טעינה (ETag)
       const key = 'dictionary/milon_en.txt', m = env.DATA && await env.DATA.head(key);
       if (!m) return json({ error: 'not found' }, 404, h);
       const hd = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'ETag': m.httpEtag, ...h };

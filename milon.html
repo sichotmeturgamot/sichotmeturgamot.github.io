@@ -109,6 +109,7 @@
     .search-box input { font-size: 1.25rem; padding: 13px 46px 13px 14px; }
   }
 </style>
+<link rel="preconnect" href="https://sichos-search.doviber.workers.dev" crossorigin>
 <meta property="og:image" content="https://sichotmeturgamot.com/og-image.png">
 <meta property="og:image:width" content="600">
 <meta property="og:image:height" content="600">
@@ -187,7 +188,6 @@
 <script>
   // ===== לוגיקת המילון =====
   (function () {
-    const MAX_SHOW = 80;
     const qEl = document.getElementById('q');
     const clearEl = document.getElementById('clear');
     const resEl = document.getElementById('results');
@@ -195,8 +195,6 @@
     const emptyEl = document.getElementById('empty');
     const moreEl = document.getElementById('more');
 
-    let DATA = [];          // {key, yid, heb, en}
-    let loaded = false;
     let lang = 'he';
     try { lang = localStorage.getItem('milon-lang') || 'he'; } catch (_) {}
     if (lang !== 'en') lang = 'he';
@@ -223,8 +221,40 @@
       return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    // ===== החיפוש נעשה בשרת; לדפדפן מגיעות רק התוצאות =====
+    const MILON_API = 'https://sichos-search.doviber.workers.dev/?mode=milon&w=';
+    const cache = new Map();   // מפתח חיפוש -> {total, list}
+    let seq = 0;
+
+    // תשובה בלי לפנות לשרת: חיפוש שכבר נעשה, או צמצום של חיפוש קודם שכל תוצאותיו כבר כאן
+    function local(q) {
+      if (cache.has(q)) return cache.get(q);
+      for (let n = q.length - 1; n > 0; n--) for (let i = 0; i + n <= q.length; i++) {
+        const c = cache.get(q.substr(i, n));
+        if (!c || c.total > c.list.length) continue;
+        const starts = [], contains = [];
+        for (const e of c.list) { const p = e.key.indexOf(q); if (p === 0) starts.push(e); else if (p > 0) contains.push(e); }
+        starts.sort((a, b) => a.key.length - b.key.length || a.key.localeCompare(b.key, 'he'));
+        contains.sort((a, b) => a.key.localeCompare(b.key, 'he'));
+        const list = starts.concat(contains);
+        return { total: list.length, list: list };
+      }
+      return null;
+    }
+    async function ask(q) {
+      for (let i = 0; ; i++) {
+        try {
+          const r = await fetch(MILON_API + encodeURIComponent(q));
+          if (r.status === 429) return { busy: true };
+          if (!r.ok) throw new Error('milon ' + r.status);
+          const d = await r.json();
+          return { total: d.n, list: d.r.map(x => ({ key: normalize(x[0]), yid: x[0], heb: x[1], en: x[2] })) };
+        } catch (e) { if (i) return { failed: true }; }
+      }
+    }
+
     function render() {
-      const raw = qEl.value.trim();
+      const raw = qEl.value.trim(), my = ++seq;
       clearEl.style.display = raw ? 'block' : 'none';
       if (!raw) {
         resEl.innerHTML = ''; countEl.textContent = ''; moreEl.textContent = '';
@@ -232,23 +262,23 @@
         return;
       }
       emptyEl.style.display = 'none';
-      if (!loaded) { countEl.textContent = 'טוען מילון…'; return; }
-
       const q = normalize(raw);
-      if (!q) { resEl.innerHTML = ''; countEl.textContent = ''; return; }
+      if (!q) { resEl.innerHTML = ''; countEl.textContent = ''; moreEl.textContent = ''; return; }
+      const have = local(q);
+      if (have) return show(have);
+      ask(q).then(got => {                  // נשלח מיד, בלי המתנה
+        if (got.list) cache.set(q, got);
+        if (my === seq) show(got);          // תשובה של חיפוש ישן לא דורסת חיפוש חדש
+      });
+    }
 
-      const starts = [], contains = [];
-      for (const e of DATA) {
-        const p = e.key.indexOf(q);
-        if (p === 0) starts.push(e);
-        else if (p > 0) contains.push(e);
+    function show(got) {
+      if (!got.list) {
+        resEl.innerHTML = ''; moreEl.textContent = '';
+        countEl.textContent = got.busy ? 'יותר מדי חיפושים. נסו שוב בעוד דקה.' : 'שגיאה בטעינת המילון. נסו שוב.';
+        return;
       }
-      starts.sort((a, b) => a.key.length - b.key.length || a.key.localeCompare(b.key));
-      contains.sort((a, b) => a.key.localeCompare(b.key));
-      const all = starts.concat(contains);
-      const total = all.length;
-      const show = all.slice(0, MAX_SHOW);
-
+      const total = got.total;
       if (total === 0) {
         resEl.innerHTML = '';
         countEl.innerHTML = 'לא נמצאה מילה מתאימה. נסו כתיב אחר, או בלי ניקוד.';
@@ -257,36 +287,16 @@
       }
       countEl.textContent = total === 1 ? 'נמצאה מילה אחת' : ('נמצאו ' + total + ' מילים');
       const en = (lang === 'en');
-      resEl.innerHTML = show.map(e => {
+      resEl.innerHTML = got.list.map(e => {
         const trans = en ? (e.en || '—') : e.heb;
         return '<div class="entry"><span class="yid">' + escapeHtml(e.yid) +
           '</span><span class="heb' + (en ? ' en' : '') + '"' + (en ? ' dir="ltr"' : '') + '>' +
           escapeHtml(trans) + '</span></div>';
       }).join('');
-      moreEl.textContent = total > MAX_SHOW ? ('מוצגות ' + MAX_SHOW + ' הראשונות — הקלידו עוד אותיות לצמצום') : '';
+      moreEl.textContent = total > got.list.length ? ('מוצגות ' + got.list.length + ' הראשונות — הקלידו עוד אותיות לצמצום') : '';
     }
 
-    // טעינת קובץ המילון (מבנה: יידיש|עברית|אנגלית) — המפתח לחיפוש מחושב מהיידיש
-    // המילון מוגש מהשרת (נשמר ב-R2); בדפדפן הוא נשמר ומתעדכן אוטומטית כשהקובץ משתנה
-    const MILON_API = 'https://sichos-search.doviber.workers.dev/?mode=milon';
-    fetch(MILON_API)
-      .then(r => { if (!r.ok) throw new Error('milon ' + r.status); return r.text(); })
-      .then(txt => {
-        const lines = txt.split('\n');
-        for (const line of lines) {
-          if (!line) continue;
-          const i1 = line.indexOf('|');
-          if (i1 < 0) continue;
-          const i2 = line.indexOf('|', i1 + 1);
-          const yid = line.slice(0, i1);
-          const heb = i2 < 0 ? line.slice(i1 + 1) : line.slice(i1 + 1, i2);
-          const en = i2 < 0 ? '' : line.slice(i2 + 1);
-          DATA.push({ key: normalize(yid), yid: yid, heb: heb, en: en });
-        }
-        loaded = true;
-        render();
-      })
-      .catch(() => { countEl.textContent = 'שגיאה בטעינת המילון. נסו לרענן את העמוד.'; });
+    ask('');   // מכין את המילון בשרת בזמן שהגולש עוד לא הקליד
 
     // ===== מתג שפת התרגום: עברית / English =====
     const titleEl = document.getElementById('milon-title');
@@ -311,8 +321,7 @@
       }));
     applyLang();
 
-    let t = null;
-    qEl.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 90); });
+    qEl.addEventListener('input', render);
     clearEl.addEventListener('click', () => { qEl.value = ''; qEl.focus(); render(); });
     // מיקוד אוטומטי במחשב (לא בטלפון כדי לא לפתוח מקלדת מיד)
     if (!matchMedia('(max-width: 640px)').matches) qEl.focus();

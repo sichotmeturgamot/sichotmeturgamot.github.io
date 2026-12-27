@@ -354,8 +354,21 @@ form input { flex: 1 1 auto; min-width: 0; font: 400 17px var(--body); color: va
 
   // ---- dictionary search, as searchInDictionary() ----
   let lastTarget = "";
-  function search(target) {
-    lastTarget = target;
+  const MILON_API = "https://sichos-search.doviber.workers.dev/?mode=milon";
+  let online = false, sseq = 0;
+  const milon = q => fetch(MILON_API + q).then(r => { if (!r.ok) throw new Error("milon " + r.status); return r.json(); });
+  function search(target) {   // the site's server looks the word up; if it does not answer, the sample words are used
+    const my = ++sseq; lastTarget = target;
+    if (!online) return searchLocal(target);
+    st.res = []; st.approx = false; st.yid = target; st.heb = "…";
+    const late = new Promise((_, no) => setTimeout(() => no(new Error("slow")), 3000));
+    Promise.race([milon("&d=" + encodeURIComponent(target)), late]).then(d => {
+      if (my !== sseq) return;
+      st.res = d.r.map(([y, h]) => ({ y, h })); st.ri = 0; st.approx = d.a; st.mq0 = performance.now();
+      if (!st.res.length) { st.yid = target; st.heb = "לא נמצא"; } else { st.yid = st.res[0].y; st.heb = st.res[0].h; }
+    }).catch(() => { if (my === sseq) searchLocal(target); }).then(() => { if (my === sseq && st.mode === "dict") update(); });
+  }
+  function searchLocal(target) {
     const q = normalizeYid(target), qs = skeletonKey(q);
     let res = [], approx = false, p = [];
     for (const e of ENTRIES) {
@@ -387,27 +400,16 @@ form input { flex: 1 1 auto; min-width: 0; font: 400 17px var(--body); color: va
   }
   let POOL = null, lastWord = "";
 
-  // ---- the full dictionary, from the same public source as the site's dictionary page ----
+  // ---- words from the site's dictionary: a fixed trivia list here, look-ups in search() ----
   // Works when this page is served from the site itself; elsewhere the sample words stay.
-  const MILON_API = "https://sichos-search.doviber.workers.dev/?mode=milon";
   try {
-    fetch(MILON_API)
-      .then(r => { if (!r.ok) throw new Error("milon " + r.status); return r.text(); })
-      .then(txt => {
-        const list = [];
-        for (const line of txt.split("\n")) {
-          const i1 = line.indexOf("|"); if (i1 < 1) continue;
-          const i2 = line.indexOf("|", i1 + 1);
-          const y = line.slice(0, i1).trim(), h = (i2 < 0 ? line.slice(i1 + 1) : line.slice(i1 + 1, i2)).trim();
-          if (y && h) list.push([y, h]);
-        }
-        if (list.length < 1000) return;
-        ENTRIES = toEntries(list); POOL = null;
-        const note = document.getElementById("note");
-        if (note) note.textContent = "זו הדגמה. המילים נטענות מהמילון שבאתר (למעלה מ-24,000 ערכים), והמסכים מצוירים כמו במכשיר עצמו.";
-        if (st.mode === "dict" && lastTarget && st.res.length === 0) { search(lastTarget); draw(); update(); }
-      })
-      .catch(() => {});
+    milon("&t=1").then(d => {
+      if (d.r.length < 100) return;
+      online = true; ENTRIES = toEntries(d.r.concat(DICT)); POOL = null;
+      const note = document.getElementById("note");
+      if (note) note.textContent = "זו הדגמה. החיפוש נעשה במילון שבאתר (למעלה מ-24,000 ערכים), והמסכים מצוירים כמו במכשיר עצמו.";
+      if (st.mode === "dict" && lastTarget && st.res.length === 0) { search(lastTarget); update(); }
+    }).catch(() => {});
   } catch (_) {}
   function newQuestion() {
     POOL = POOL || triviaPool();
