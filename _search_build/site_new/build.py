@@ -22,7 +22,7 @@ for f in FS:
             cur=x
         else: cur+='\n'+x
     if cur: chunks.append(cur)
-    if len(chunks)>1 and len(chunks[-1].split())<30: chunks[-2]+='\n'+chunks.pop()
+    if len(chunks)>1 and len(chunks[-1].split())<30: last=chunks.pop(); chunks[-1]+='\n'+last
     for i,x in enumerate(chunks):
         allc.append({'id':'%s#%d'%(f,i),'f':f,'u':'','t':t,'x':x})
         pi=len(allc)-1
