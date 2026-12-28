@@ -1261,6 +1261,28 @@ const YEARS = [
         "hebDate": "כ׳ תשרי",
         "addedAt": "2026-12-17",
         "hasPage": true
+      },
+      {
+        "title": "ליל שמח\"ת קודם הקפות תש\"ט",
+        "subtitle": "",
+        "file": "pdfs/leil_simchas_tora_kodem_hakafos_5709.pdf",
+        "pages": 3,
+        "count": 1,
+        "sortDate": "01-23",
+        "hebDate": "כ״ג תשרי",
+        "addedAt": "2026-12-28",
+        "hasPage": true
+      },
+      {
+        "title": "יום שמח\"ת בסעודה תש\"ט",
+        "subtitle": "",
+        "file": "pdfs/yom_simchas_tora_seuda_5709.pdf",
+        "pages": 2,
+        "count": 1,
+        "sortDate": "01-23",
+        "hebDate": "כ״ג תשרי",
+        "addedAt": "2026-12-28",
+        "hasPage": true
       }
     ]
   }
