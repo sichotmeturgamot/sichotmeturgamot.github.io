@@ -171,7 +171,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
 
 <script src="rz-config.js?v=2"></script>
 <script src="rz-pdf.js?v=4"></script>
-<script src="rayatz-data.js?v=20261222h"></script>
+<script src="rayatz-data.js?v=20261229a"></script>
 <script src="rz-pmap.js?v=1"></script>
 <script src="data.js"></script>
 <script>window.SICHOS_DATA = YEARS;</script>
@@ -472,7 +472,7 @@ a.year-chip { display:inline-block; text-decoration:none; -webkit-touch-callout:
     let h = '<div class="rz-intro" style="padding:8px 0 12px">' + (res.length ? '<b style="font-size:1rem">' + (res.length === 1 ? 'תוצאה אחת' : res.length + ' תוצאות') + '</b>' + (res.length > MAXR ? 'מוצגות ' + MAXR + ' הראשונות. דייקו את החיפוש.' : '') : '<b>לא נמצאו תוצאות</b>נסו מילה אחרת, למשל שם פרשה, חודש, מספר אגרת או עמוד (כמו: ע׳ 148).') + '</div>';
     // חיפוש לפי עמוד: הכרטיס פותח ישר את העמוד המבוקש, לא את תחילת השיחה/האגרת
     // איזה עמוד ב-PDF מראה את העמוד המודפס pg: לפי מפת הכותרות של הסריקה אם יש, אחרת לפי תחילת הפריט
-    const goPdf = x => { const est = x.pdf + (pg - x.ps), M = (typeof RZPM !== 'undefined' && RZPM[x.book]) || null; if (!M) return est;
+    const goPdf = x => { const est = x.brk && pg >= x.brk[0] ? x.brk[1] + (pg - x.brk[0]) : x.pdf + (pg - x.ps), M = (typeof RZPM !== 'undefined' && RZPM[x.book]) || null; if (!M) return est;
       let best = null; for (const [a, e, d] of M) { const q = pg - d; if (q >= a - 2 && q <= e + 2 && (best == null || Math.abs(q - est) < Math.abs(best - est))) best = q; }
       return best != null && Math.abs(best - est) <= 6 ? best : est; };
     res.slice(0, MAXR).forEach(r => { const x = r[1]; h += card(pg && x.pdf && !x.href ? Object.assign({}, x, { go: goPdf(x), pgNote: pg }) : x, { year: true }); });
