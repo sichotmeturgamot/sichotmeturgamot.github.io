@@ -55,7 +55,9 @@
       if (hit) {   // בכרכי לה״ק המספור מתחיל מחדש בכל שנה; בכרכי אידיש הוא רציף
         var restart = false, prev = 0;
         (hit.b.sections || []).forEach(function (sec) { if (/הוספות/.test(sec.id)) return; var xs = (sec.sichos || []).filter(function (x) { return x.ps != null; }); if (!xs.length) return; if (xs[0].ps < prev) restart = true; prev = xs[xs.length - 1].ps; });
-        return { b: hit.b, sec: restart ? hit.sec : null };
+        // הוספות שבסוף הכרך הן חלק נפרד, עם הפרש עמודים משלהן
+        var hos = /—\s*הוספה/.test(t) && (hit.b.sections || []).filter(function (sec) { return /הוספות/.test(sec.id); })[0];
+        return { b: hit.b, sec: hos || (restart ? hit.sec : null) };
       }
     }
     return null;
@@ -67,7 +69,7 @@
     var pick = null;
     (only ? [only] : (b.sections || [])).forEach(function (sec) {
       (sec.sichos || []).forEach(function (x) {
-        if (x.href || x.ps == null || x.pdf == null) return;
+        if (x.href || x.src || x.ps == null || x.pdf == null) return;   // src = חוברת נפרדת, העמוד שלה אינו בקובץ הזה
         if (x.ps <= pg && (!pick || x.ps >= pick.ps)) pick = x;
       });
     });
