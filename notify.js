@@ -9,6 +9,23 @@
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   var supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
 
+  // הצגה מחדש של ההצעה, פעם אחת בכל דפדפן, למי שלא רשום, גם אם דחה אותה בעבר.
+  // כדי להציג שוב לכולם בעתיד: משנים את התאריך. מי שחסם התראות בדפדפן, או ביטל הרשמה, לא יראה אותה.
+  var REASK = '2026-12-29';
+  function reask(OneSignal) {
+    var KEY = 'notify-reask', shown = false;
+    try { if (localStorage.getItem(KEY) === REASK) return; } catch (e) { return; }
+    OneSignal.Slidedown.addEventListener('slidedownShown', function () {
+      shown = true;
+      try { localStorage.setItem(KEY, REASK); } catch (e) {}
+    });
+    // ההצעה הרגילה מופיעה אחרי 3 שניות; אם היא כבר הופיעה, אין צורך בעוד אחת
+    setTimeout(function () {
+      if (shown || !supported || Notification.permission === 'denied' || OneSignal.User.PushSubscription.optedIn) return;
+      OneSignal.Slidedown.promptPush({ force: true });
+    }, 5000);
+  }
+
   var ready = null;   // הבטחה אחת ל-OneSignal מאותחל
   function load() {
     if (ready) return ready;
@@ -33,6 +50,7 @@
               }
             }
           });
+          reask(OneSignal);
           resolve(OneSignal);
         } catch (e) { reject(e); }
       });
