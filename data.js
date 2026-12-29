@@ -1283,6 +1283,39 @@ const YEARS = [
         "hebDate": "כ״ג תשרי",
         "addedAt": "2026-12-28",
         "hasPage": true
+      },
+      {
+        "title": "ד' כסלו תש\"ט",
+        "subtitle": "בערב",
+        "file": "pdfs/4_kislev_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "03-04",
+        "hebDate": "ד׳ כסלו",
+        "addedAt": "2026-12-29",
+        "hasPage": true
+      },
+      {
+        "title": "כסלו תש\"ט",
+        "subtitle": "",
+        "file": "pdfs/kislev_5709.pdf",
+        "pages": 1,
+        "count": 1,
+        "sortDate": "03-10",
+        "hebDate": "כסלו",
+        "addedAt": "2026-12-29",
+        "hasPage": true
+      },
+      {
+        "title": "י\"ט כסלו תש\"ט",
+        "subtitle": "",
+        "file": "pdfs/19_kislev_5709.pdf",
+        "pages": 4,
+        "count": 1,
+        "sortDate": "03-19",
+        "hebDate": "י״ט כסלו",
+        "addedAt": "2026-12-29",
+        "hasPage": true
       }
     ]
   }
