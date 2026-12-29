@@ -182,6 +182,14 @@
   .cite:hover { background: var(--gold); color: #fff; }
   .src-head { margin-top: 30px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: .82rem; font-weight: 500; color: var(--muted); }
   .smart-res .num { background: #efe6cf; color: var(--navy); font-weight: 600; margin: 0; }
+  .smart-res .acts { align-items: center; }
+  .smart-res .acts > * { white-space: nowrap; }
+  @media (max-width: 480px) { .smart-res .acts { gap: 6px 14px; flex-wrap: wrap; } }
+  .sh-all { display: flex; align-items: center; gap: 6px; margin: 8px auto 4px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--gold); font: .84rem 'Heebo', sans-serif; cursor: pointer; }
+  .smart-res .acts .sh { margin-inline-start: auto; flex: none; padding: 8px; margin-block: -8px; line-height: 0; }
+  .sh svg, .sh-all svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; font: .85rem 'Heebo', sans-serif; padding: 7px 16px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99; }
+  .sp-toast.on { opacity: .92; }
   .smart-res.flash { background: #f6ecd2; }
   .smart-in { border-radius: 12px; overflow: hidden; }
   .smart-in.busy::after { content: ""; position: absolute; top: 0; bottom: 0; width: 45%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(201,169,97,.32), transparent); animation: shine 1.6s ease-in-out infinite; }
@@ -263,6 +271,36 @@
 (function(){
   var API = 'https://sichos-search.doviber.workers.dev'; // כתובת שרת החיפוש (Cloudflare Worker)
 
+  // שיתוף תוצאה: תחילת הקטע (לא כולו — ספרי קה״ת), שם המקור וקישור לעמוד
+  function excerpt(x){
+    x = String(x || '').replace(/\s+/g, ' ').trim(); if(x.length <= 280) return x;
+    return x.slice(0, 280).replace(/\s+\S*$/, '').replace(/[,.;:—–\-]+$/, '') + '…';
+  }
+  function toast(x){
+    var m = el('div','sp-toast', x); document.body.appendChild(m);
+    requestAnimationFrame(function(){ m.classList.add('on'); }); setTimeout(function(){ m.remove(); }, 2200);
+  }
+  var SH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
+  function send(t, url, done){
+    if(navigator.share){ navigator.share({text: t, url: url}).catch(function(e){ if(e && e.name === 'NotAllowedError') toast('הקישור מוכן — לחצו שוב לשיתוף'); }); return; }   // בחיבור איטי הדפדפן דורש לחיצה נוספת
+    var wa = function(){ window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + url), '_blank', 'noopener'); };
+    if(!navigator.clipboard) return wa();
+    navigator.clipboard.writeText(t + '\n' + url).then(function(){ toast(done); }, wa);
+  }
+  function shareBtn(c, snip){
+    var b = el('button','sh'); b.type = 'button'; b.title = 'שיתוף'; b.setAttribute('aria-label', 'שיתוף התוצאה'); b.innerHTML = SH_ICON;
+    b.onclick = function(){ window.rzShareUrl(c, function(url){ send(excerpt(snip) + '\n\n(' + c.t + ')', url, 'הקטע והקישור הועתקו'); }); };
+    return b;
+  }
+  // שיתוף השאלה וכל התוצאות: רשימת המקורות (בלי הטקסט) וקישור שפותח את אותו חיפוש
+  function shareAllBtn(q, src, list){
+    var b = el('button','sh-all'); b.type = 'button'; b.innerHTML = SH_ICON; b.appendChild(document.createTextNode('שיתוף השאלה וכל התוצאות'));
+    b.onclick = function(){
+      var t = 'חיפוש בתורת אדמו״ר הריי״צ: ' + q + '\n\n' + list.map(function(c, i){ return (i + 1) + '. ' + c.t; }).join('\n') + '\n\nלכל התוצאות:';
+      send(t, location.origin + location.pathname + '?q=' + encodeURIComponent(q) + '&src=' + encodeURIComponent(src), 'השאלה והקישור הועתקו');
+    };
+    return b;
+  }
   // קטע ביידיש: כפתור "תרגם" — ה-AI מתרגם רק בלחיצה (התרגום נשמר בשרת)
   function trBtn(c, d, a){
     if(!/ · אידיש$/.test(c.t || '') || !(c.p >= 0)) return;
@@ -327,6 +365,7 @@
   // סינון לפי מקור — נשמר לביקור הבא
   var SRC = ''; try { SRC = localStorage.getItem('ai-src') || ''; } catch(e){}
   var srow = document.getElementById('src-row');
+  try { var s0 = new URLSearchParams(location.search).get('src'); if(s0 !== null && [].some.call(srow.querySelectorAll('button'), function(b){ return b.getAttribute('data-src') === s0; })) SRC = s0; } catch(e){}   // קישור משותף — אותו סינון, בלי לשנות את הבחירה השמורה
   function drawSrc(){ srow.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-src') === SRC); }); }
   srow.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; SRC = b.getAttribute('data-src'); try { localStorage.setItem('ai-src', SRC); } catch(e2){} drawSrc();
     if(qi.value.trim().length >= 2) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true})); });
@@ -342,7 +381,7 @@
     ev.preventDefault(); var q = qi.value.trim(); if(q.length < 2) return;
     var sin = qi.parentNode; sin.classList.add('busy');
     go.disabled = true; st.textContent = 'מחפש…'; out.textContent = '';
-    var ex = [];
+    var ex = [], src0 = SRC;
     getKw().catch(function(){ return null; }).then(function(kw){
       // קטעים מהמפתח ומילים נדירות — נשלחים לשרת כמועמדים נוספים, ו-Claude מחליט אם הם מתאימים
       if(kw){ var seen0 = {}; ex = mafteachHits(q, kw).concat(exactHits(q, kw)).filter(function(r){ if(seen0[r.p]) return false; seen0[r.p] = 1; return true; }).slice(0, 10); }
@@ -370,8 +409,9 @@
           a.appendChild(more);
         }
         var l = window.rzSrcLink(c);
-        if(l) a.appendChild(l); d.appendChild(a); trBtn(c, d, a); return d;
+        if(l) a.appendChild(l); a.appendChild(shareBtn(c, snip)); d.appendChild(a); trBtn(c, d, a); return d;
       }
+      if(list.length) out.appendChild(shareAllBtn(q, src0, list));
       list.forEach(function(r){ out.appendChild(card(r)); });
       var more = (x.j.more || []).filter(function(r){ return r && r.x; });
       if(more.length){
@@ -390,7 +430,7 @@
   try { var q0 = new URLSearchParams(location.search).get('q'); if(q0){ qi.value = q0; syncClear(); setTimeout(function(){ form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true})); }, 0); } } catch(e){}
 })();
 </script>
-<script src="rz-source-link.js?v=20261120e"></script>
+<script src="rz-source-link.js?v=20261229a"></script>
 <script src="rz-config.js?v=2"></script>
 <script src="nav.js?v=9"></script>
 <script src="morenav.js?v=2" defer></script>
