@@ -41,8 +41,6 @@
   @media (max-width: 600px) { #pr { display: none; } }
   #hint { flex: 0 0 auto; color: #cfd3da; text-align: center; font-size: .78rem; padding: 8px 16px; line-height: 1.4; }
 
-  #notify-btn { display: inline-block; margin-inline-start: 8px; background: transparent; color: #f0d999; border: 1px solid #b8933e; border-radius: 14px; padding: 3px 12px; font: inherit; cursor: pointer; }
-
   #viewer {
     flex: 1 1 auto; overflow: auto; direction: ltr;
     touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch;
@@ -122,8 +120,7 @@
   <a class="line" href="/">לאתר</a>
 </div>
 
-<div id="hint">לציטוט: הקישו על המילה הראשונה ואז על האחרונה • להגדלה: צביטה
-  <button type="button" id="notify-btn" data-notify-btn="hide">🔔 עדכנו אותי כשעולה שיחה חדשה</button></div>
+<div id="hint">לציטוט: הקישו על המילה הראשונה ואז על האחרונה • להגדלה: צביטה</div>
 
 <div id="viewer"><div id="pagesInner"></div></div>
 <div id="msg" style="display:none"></div>
@@ -452,6 +449,5 @@ async function start(){
 })();
 </script>
 <script src="quote-img.js?v=3"></script>
-<script src="notify.js?v=2" data-lazy defer></script>
 </body>
 </html>

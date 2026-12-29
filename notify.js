@@ -1,12 +1,8 @@
 // התראות דחיפה — OneSignal
-// שני מצבים:
-//   <script src="notify.js" defer></script>            הצעה אוטומטית (לפי ההגדרות בלוח הבקרה של OneSignal)
-//   <script src="notify.js" data-lazy defer></script>  בלי הצעה אוטומטית; OneSignal נטען רק בלחיצה על כפתור
+// מציע לגולש להירשם (תזמון ההצעה נקבע בלוח הבקרה של OneSignal)
 // כל רכיב עם data-notify-btn הופך לכפתור הרשמה להתראות.
 (function () {
   var APP_ID = '466f3fcf-f74e-4a0d-a6c8-d469728121ad';
-  var me = document.currentScript;
-  var lazy = !!(me && me.hasAttribute('data-lazy'));
 
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -26,7 +22,7 @@
               slidedown: {
                 prompts: [{
                   type: 'push',
-                  autoPrompt: !lazy,
+                  autoPrompt: true,
                   delay: { pageViews: 1, timeDelay: 3 },
                   text: {
                     actionMessage: 'רוצים לקבל התראה כשעולה שיחה חדשה מתורגמת?',
@@ -77,7 +73,6 @@
   function buttons() { return document.querySelectorAll('[data-notify-btn]'); }
   function markOn() {
     buttons().forEach(function (b) {
-      if (b.getAttribute('data-notify-btn') === 'hide') { b.style.display = 'none'; return; }
       b.textContent = 'ההתראות פועלות ✓';
       b.disabled = true;
     });
@@ -114,9 +109,7 @@
         subscribe().finally(function () { delete b.dataset.busy; });
       });
     });
-    // מי שכבר אישר: בקורא מסתירים את הכפתור; בעמודים האחרים בודקים מול OneSignal
-    if (lazy) { if (supported && Notification.permission === 'granted') markOn(); }
-    else load().then(function (OneSignal) {
+    load().then(function (OneSignal) {
       if (OneSignal.User.PushSubscription.optedIn) markOn();
       OneSignal.User.PushSubscription.addEventListener('change', function (e) { if (e.current.optedIn) markOn(); });
     }).catch(function () {});
