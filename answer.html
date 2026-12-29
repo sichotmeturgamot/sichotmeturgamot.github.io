@@ -526,7 +526,7 @@
           .forEach(function(p){ if(!seen0[p]){ seen0[p] = 1; xs.push(p); } });
       }
       xs = xs.slice(0, 30);
-      return fetch(API + '?v=67&mode=answer&q=' + encodeURIComponent(q) + srcQ() + (xs.length ? '&x=' + xs.join(',') : '')).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); });
+      return fetch(API + '?v=68&mode=answer&q=' + encodeURIComponent(q) + srcQ() + '&x=,' + xs.join(',')).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); });
     }).then(function(x){
       go.disabled = false; stopSteps();
       if(!x.ok){ st.textContent = x.j.error || 'שגיאה, נסו שוב'; return; }
@@ -546,7 +546,7 @@
   try { var q0 = new URLSearchParams(location.search).get('q'); if(q0){ qi.value = q0; syncClear(); setTimeout(function(){ form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true})); }, 0); } } catch(e){}
 })();
 </script>
-<script src="rz-source-link.js?v=20261229b"></script>
+<script src="rz-source-link.js?v=20261229c"></script>
 <script src="rz-config.js?v=2"></script>
 <script src="nav.js?v=9"></script>
 <script src="morenav.js?v=2" defer></script>

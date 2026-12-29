@@ -386,7 +386,8 @@
       // קטעים מהמפתח ומילים נדירות — נשלחים לשרת כמועמדים נוספים, ו-Claude מחליט אם הם מתאימים
       if(kw){ var seen0 = {}; ex = mafteachHits(q, kw).concat(exactHits(q, kw)).filter(function(r){ if(seen0[r.p]) return false; seen0[r.p] = 1; return true; }).slice(0, 10); }
       var xs = ex.map(function(r){ return r.m >= 0 ? r.p + ':' + r.m : r.p; }).join(',');
-      return fetch(API + '?v=67&q=' + encodeURIComponent(q) + srcQ() + (xs ? '&x=' + xs : '')).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); });
+      return fetch(API + '?v=68&q=' + encodeURIComponent(q) + srcQ() + '&x=,' + xs)   // הפסיק: מפתח מטמון חדש בשרת אחרי תיקון מספרי העמודים (29.12.26)
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); });
     }).then(function(x){
       go.disabled = false; sin.classList.remove('busy');
       if(!x.ok){ st.textContent = x.j.error || 'שגיאה, נסו שוב'; return; }
@@ -430,7 +431,7 @@
   try { var q0 = new URLSearchParams(location.search).get('q'); if(q0){ qi.value = q0; syncClear(); setTimeout(function(){ form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true})); }, 0); } } catch(e){}
 })();
 </script>
-<script src="rz-source-link.js?v=20261229b"></script>
+<script src="rz-source-link.js?v=20261229c"></script>
 <script src="rz-config.js?v=2"></script>
 <script src="nav.js?v=9"></script>
 <script src="morenav.js?v=2" defer></script>

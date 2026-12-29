@@ -14,7 +14,7 @@
     if (waiting) { waiting.push(cb); return; }
     waiting = [cb];
     var done = function () { var w = waiting; waiting = null; w.forEach(function (f) { f(); }); };
-    var s = document.createElement('script'); s.src = 'rayatz-data.js?v=20261222h';
+    var s = document.createElement('script'); s.src = 'rayatz-data.js?v=20261229a';
     s.onload = done; s.onerror = done;
     document.head.appendChild(s);
   }
@@ -74,7 +74,8 @@
       });
     });
     if (!pick) return 0;
-    var p = pick.pdf + (pg - pick.ps);
+    var k = pick.brk && pg >= pick.brk[0] ? pick.brk : [pick.ps, pick.pdf];   // brk = [עמוד מודפס, עמוד בקובץ]: מכאן המספור בספר קופץ
+    var p = k[1] + (pg - k[0]);
     return b.pages && p > b.pages ? pick.pdf : p;
   }
 
