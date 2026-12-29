@@ -8,10 +8,14 @@
   function gem(s) { var n = 0; String(s || '').split('').forEach(function (ch) { n += GV[ch] || 0; }); return n; }
   function cleanBookTitle(s) { return norm(s).replace(/\s*\((?:לה״ק|אידיש)\)\s*$/, ''); }
 
+  var waiting = null;   // טעינה אחת גם כשכמה לחיצות מבקשות את הנתונים יחד
   function loadData(cb) {
     if (typeof RAYATZ !== 'undefined') return cb();
+    if (waiting) { waiting.push(cb); return; }
+    waiting = [cb];
+    var done = function () { var w = waiting; waiting = null; w.forEach(function (f) { f(); }); };
     var s = document.createElement('script'); s.src = 'rayatz-data.js?v=20261222h';
-    s.onload = function () { cb(); }; s.onerror = function () { cb(); };
+    s.onload = done; s.onerror = done;
     document.head.appendChild(s);
   }
 
@@ -106,6 +110,12 @@
       loadData(function () { location.href = resolve(c); });   // באותו חלון — כך כפתור "חזרה" מחזיר לתשובה
     });
     return l;
+  };
+  // כתובת מלאה לשיתוף של מקור. בספרים — בלי הכותרת, כדי שהקישור יהיה קצר (הקורא מציג את שם הספר)
+  window.rzShareUrl = function (c, cb) {
+    var abs = function (h) { return new URL(h, location.href).href; };
+    if (c.f && !c.u) return cb(abs('read.html?file=' + encodeURIComponent('pdfs/' + c.f + '.pdf') + '&title=' + encodeURIComponent(c.t)));
+    loadData(function () { cb(abs(resolve(c).replace(/&title=.*$/, ''))); });
   };
   window.rzResolveSource = resolve;   // לבדיקות
 })();
