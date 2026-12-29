@@ -838,7 +838,11 @@ function renderSitemap(prev = {}, changed = new Set()) {
     { loc: base + '/ask.html', pri: '0.6' },
     { loc: base + '/about.html', pri: '0.6' },
     { loc: base + '/subscribe.html', pri: '0.6' },
-    { loc: base + '/donate.html', pri: '0.5' }
+    { loc: base + '/donate.html', pri: '0.5' },
+    { loc: base + '/rayatz.html', pri: '0.8' },
+    { loc: base + '/shop.html', pri: '0.6' },
+    { loc: base + '/shop-milon.html', pri: '0.6' },
+    { loc: base + '/shop-milonit.html', pri: '0.6' }
   ];
   moadimWithItems().forEach(g => urls.push({ loc: base + '/' + moadPath(g.m), pri: '0.8' }));
   data.YEARS.forEach(y => y.sichos.forEach(s => {
