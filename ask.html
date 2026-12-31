@@ -308,7 +308,7 @@
     b.onclick = function(){
       if(box){ var h = box.style.display !== 'none'; box.style.display = h ? 'none' : ''; b.textContent = h ? 'הצג תרגום' : 'הסתר תרגום'; return; }
       if(busy) return; busy = true; b.textContent = 'מתרגם…';
-      fetch(API + '?v=70&tr=' + c.p).then(function(r){ return r.json(); }).then(function(j){
+      fetch(API + '?v=71&tr=' + c.p).then(function(r){ return r.json(); }).then(function(j){
         busy = false;
         if(!j.tr){ b.textContent = 'תרגם לעברית'; alertTr(d, j.error || 'התרגום נכשל, נסו שוב'); return; }
         box = el('div','yi-tr'); box.appendChild(el('div','yi-note','תרגום אוטומטי ע״י AI — לא מוגה. המקור ביידיש למעלה.')); box.appendChild(el('div','txt', j.tr));
@@ -323,7 +323,7 @@
       go = document.getElementById('smart-go'), st = document.getElementById('smart-status'), out = document.getElementById('smart-out');
   function el(t, c, x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
   var kwP = null;   // אינדקס מילים קטן (במקום כל הטקסט): מילה → קטעים, ומיפוי ערכי המפתח לקטעים
-  function getKw(){ return kwP || (kwP = fetch('search-kw.json?v=70').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(k){ k.words = Object.keys(k.v); return k; }).catch(function(e){ kwP = null; throw e; })); }
+  function getKw(){ return kwP || (kwP = fetch('search-kw.json?v=71').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(k){ k.words = Object.keys(k.v); return k; }).catch(function(e){ kwP = null; throw e; })); }
   function hitsFor(forms, kw){   // כל הקטעים שמכילים אחת הצורות (כמו חיפוש בטקסט המלא)
     var seen = {}, out = [];
     kw.words.forEach(function(w){ if(forms.some(function(f){ return w.indexOf(f) >= 0; })) kw.v[w].forEach(function(p){ if(!seen[p]){ seen[p] = 1; out.push(p); } }); });
@@ -340,6 +340,13 @@
       if(ps.length && ps.length <= 3) ps.forEach(function(p){ res.push({p:p, m:-1, exact:true}); });
     });
     return res.slice(0, 2);
+  }
+  function phraseHits(q, kw){   // ביטוי: הקטעים שיש בהם כל מילות השאלה. השרת בודק מי מהם מכיל אותן ברצף
+    var ws = norm(q).match(/[א-ת]+/g) || []; if(ws.length < 3) return [];
+    var ls = []; for(var i = 0; i < ws.length; i++){ if(!Object.prototype.hasOwnProperty.call(kw.v, ws[i])) return []; ls.push(kw.v[ws[i]]); }
+    ls.sort(function(a, b){ return a.length - b.length; });
+    var res = ls[0]; ls.slice(1).forEach(function(l){ var s = new Set(l); res = res.filter(function(p){ return s.has(p); }); });
+    return res.slice(0, 100);
   }
   function mafteachHits(q, kw){
     if(typeof MAFTEACH === 'undefined' || !kw.mf) return [];
@@ -381,23 +388,24 @@
     ev.preventDefault(); var q = qi.value.trim(); if(q.length < 2) return;
     var sin = qi.parentNode; sin.classList.add('busy');
     go.disabled = true; st.textContent = 'מחפש…'; out.textContent = '';
-    var ex = [], src0 = SRC;
+    var ex = [], ph = [], src0 = SRC;
     getKw().catch(function(){ return null; }).then(function(kw){
       // קטעים מהמפתח ומילים נדירות — נשלחים לשרת כמועמדים נוספים, ו-Claude מחליט אם הם מתאימים
-      if(kw){ var seen0 = {}; ex = mafteachHits(q, kw).concat(exactHits(q, kw)).filter(function(r){ if(seen0[r.p]) return false; seen0[r.p] = 1; return true; }).slice(0, 10); }
+      if(kw){ ph = phraseHits(q, kw); var seen0 = {}; ex = mafteachHits(q, kw).concat(exactHits(q, kw)).filter(function(r){ if(seen0[r.p]) return false; seen0[r.p] = 1; return true; }).slice(0, 10); }
       var xs = ex.map(function(r){ return r.m >= 0 ? r.p + ':' + r.m : r.p; }).join(',');
-      return fetch(API + '?v=70&q=' + encodeURIComponent(q) + srcQ() + '&x=,' + xs)   // הפסיק: מפתח מטמון חדש בשרת אחרי תיקון מספרי העמודים (29.12.26)
+      return fetch(API + '?v=71&q=' + encodeURIComponent(q) + srcQ() + '&x=,' + xs + (ph.length ? '&e=' + ph.join(',') : ''))   // הפסיק: מפתח מטמון חדש בשרת אחרי תיקון מספרי העמודים (29.12.26)
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); });
     }).then(function(x){
       go.disabled = false; sin.classList.remove('busy');
       if(!x.ok){ st.textContent = x.j.error || 'שגיאה, נסו שוב'; return; }
       var info = {}; ex.forEach(function(r){ info[r.p] = r; });
       var list = (x.j.results || []).filter(function(r){ return r && r.x; });   // השרת שולח גם את הטקסט
-      st.textContent = list.length ? 'נמצאו הקטעים הקרובים ביותר לשאלה:' : 'לא נמצא קטע שעוסק בשאלה הזו. נסו לנסח אחרת.';
+      var nEx = list.filter(function(r){ return r.e; }).length;
+      st.textContent = nEx ? 'הביטוי נמצא בלשונו' + (nEx < list.length ? ', ואחריו קטעים קרובים לפי הנושא:' : ':') : list.length ? 'נמצאו הקטעים הקרובים ביותר לשאלה:' : 'לא נמצא קטע שעוסק בשאלה הזו. נסו לנסח אחרת.';
       function card(r){
         var c = r, e = info[r.p] || {};
-        var d = el('div','smart-res'), s = el('div','src'); s.appendChild(el('b',null,c.t)); if(e.topic) s.appendChild(document.createTextNode(' · במפתח: ' + e.topic)); d.appendChild(s);
-        var snip = e.snip || r.s || c.x;
+        var d = el('div','smart-res'), s = el('div','src'); s.appendChild(el('b',null,c.t)); if(e.topic) s.appendChild(document.createTextNode(' · במפתח: ' + e.topic)); if(r.e) s.appendChild(document.createTextNode(' · הביטוי המדויק')); d.appendChild(s);
+        var snip = (!r.e && e.snip) || r.s || c.x;
         var t = el('div','txt',snip); d.appendChild(t);
         var a = el('div','acts');
         if(snip === c.x && c.x.length > 420){
