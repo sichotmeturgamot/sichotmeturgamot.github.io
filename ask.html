@@ -341,6 +341,13 @@
     });
     return res.slice(0, 2);
   }
+  function phraseHits(q, kw){   // ביטוי: הקטעים שיש בהם כל מילות השאלה. השרת בודק מי מהם מכיל אותן ברצף
+    var ws = norm(q).match(/[א-ת]+/g) || []; if(ws.length < 3) return [];
+    var ls = []; for(var i = 0; i < ws.length; i++){ if(!Object.prototype.hasOwnProperty.call(kw.v, ws[i])) return []; ls.push(kw.v[ws[i]]); }
+    ls.sort(function(a, b){ return a.length - b.length; });
+    var res = ls[0]; ls.slice(1).forEach(function(l){ var s = new Set(l); res = res.filter(function(p){ return s.has(p); }); });
+    return res.slice(0, 100);
+  }
   function mafteachHits(q, kw){
     if(typeof MAFTEACH === 'undefined' || !kw.mf) return [];
     var W = function(t){ return norm(t.replace(/הי['׳](?=[^א-ת]|$)/g,'היה')).replace(/\s+/g,' ').trim(); };
@@ -381,23 +388,24 @@
     ev.preventDefault(); var q = qi.value.trim(); if(q.length < 2) return;
     var sin = qi.parentNode; sin.classList.add('busy');
     go.disabled = true; st.textContent = 'מחפש…'; out.textContent = '';
-    var ex = [], src0 = SRC;
+    var ex = [], ph = [], src0 = SRC;
     getKw().catch(function(){ return null; }).then(function(kw){
       // קטעים מהמפתח ומילים נדירות — נשלחים לשרת כמועמדים נוספים, ו-Claude מחליט אם הם מתאימים
-      if(kw){ var seen0 = {}; ex = mafteachHits(q, kw).concat(exactHits(q, kw)).filter(function(r){ if(seen0[r.p]) return false; seen0[r.p] = 1; return true; }).slice(0, 10); }
+      if(kw){ ph = phraseHits(q, kw); var seen0 = {}; ex = mafteachHits(q, kw).concat(exactHits(q, kw)).filter(function(r){ if(seen0[r.p]) return false; seen0[r.p] = 1; return true; }).slice(0, 10); }
       var xs = ex.map(function(r){ return r.m >= 0 ? r.p + ':' + r.m : r.p; }).join(',');
-      return fetch(API + '?v=70&q=' + encodeURIComponent(q) + srcQ() + '&x=,' + xs)   // הפסיק: מפתח מטמון חדש בשרת אחרי תיקון מספרי העמודים (29.12.26)
+      return fetch(API + '?v=70&q=' + encodeURIComponent(q) + srcQ() + '&x=,' + xs + (ph.length ? '&e=' + ph.join(',') : ''))   // הפסיק: מפתח מטמון חדש בשרת אחרי תיקון מספרי העמודים (29.12.26)
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); });
     }).then(function(x){
       go.disabled = false; sin.classList.remove('busy');
       if(!x.ok){ st.textContent = x.j.error || 'שגיאה, נסו שוב'; return; }
       var info = {}; ex.forEach(function(r){ info[r.p] = r; });
       var list = (x.j.results || []).filter(function(r){ return r && r.x; });   // השרת שולח גם את הטקסט
-      st.textContent = list.length ? 'נמצאו הקטעים הקרובים ביותר לשאלה:' : 'לא נמצא קטע שעוסק בשאלה הזו. נסו לנסח אחרת.';
+      var nEx = list.filter(function(r){ return r.e; }).length;
+      st.textContent = nEx ? 'הביטוי נמצא בלשונו' + (nEx < list.length ? ', ואחריו קטעים קרובים לפי הנושא:' : ':') : list.length ? 'נמצאו הקטעים הקרובים ביותר לשאלה:' : 'לא נמצא קטע שעוסק בשאלה הזו. נסו לנסח אחרת.';
       function card(r){
         var c = r, e = info[r.p] || {};
-        var d = el('div','smart-res'), s = el('div','src'); s.appendChild(el('b',null,c.t)); if(e.topic) s.appendChild(document.createTextNode(' · במפתח: ' + e.topic)); d.appendChild(s);
-        var snip = e.snip || r.s || c.x;
+        var d = el('div','smart-res'), s = el('div','src'); s.appendChild(el('b',null,c.t)); if(e.topic) s.appendChild(document.createTextNode(' · במפתח: ' + e.topic)); if(r.e) s.appendChild(document.createTextNode(' · הביטוי המדויק')); d.appendChild(s);
+        var snip = (!r.e && e.snip) || r.s || c.x;
         var t = el('div','txt',snip); d.appendChild(t);
         var a = el('div','acts');
         if(snip === c.x && c.x.length > 420){

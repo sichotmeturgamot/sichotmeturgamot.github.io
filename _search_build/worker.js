@@ -91,6 +91,26 @@ async function claude(env, prompt, maxTokens, ms, model, effort) {
   } finally { clearTimeout(t); }
 }
 
+// ביטוי מדויק: מחפש את מילות השאלה ברצף בטקסט (בלי ניקוד, גרשיים, פיסוק ורווחים) ומחזיר את הקטע שסביבן, או null
+const PH_MIN = 3, PH_MAX = 100, PH_TOP = 5;
+function phToks(s) {
+  const out = [];
+  for (const m of s.matchAll(/[א-ת\u0591-\u05C7"'״׳]+/g)) { const w = m[0].replace(/[\u0591-\u05C7"'״׳]/g, ''); if (w) out.push({ w, a: m.index, b: m.index + m[0].length }); }
+  return out;
+}
+function phFind(x, qt) {
+  const t = phToks(x);
+  for (let i = 0; i + qt.length <= t.length; i++) {
+    let j = 0; while (j < qt.length && t[i + j].w === qt[j].w) j++;
+    if (j < qt.length) continue;
+    let a = Math.max(0, t[i].a - 180), b = Math.min(x.length, t[i + j - 1].b + 180);
+    if (a > 0) { const k = x.indexOf(' ', a); if (k >= 0 && k < t[i].a) a = k + 1; }
+    if (b < x.length) { const k = x.lastIndexOf(' ', b); if (k >= t[i + j - 1].b) b = k; }
+    return (a > 0 ? '… ' : '') + x.slice(a, b).trim() + (b < x.length ? ' …' : '');
+  }
+  return null;
+}
+
 async function rerank(env, q, cands, txt, np, ns) {
   await txt.pre(cands.map(c => c.p));
   const list = cands.map((c, k) => {
@@ -415,7 +435,7 @@ export default {
 
     const mode = (chat || cm === 'answer') ? 'answer' : 'quotes';
     const src = ['s', 'l', 'r', 'z'].includes(url.searchParams.get('src')) ? url.searchParams.get('src') : '';
-    const cache = caches.default, ckey = new Request('https://cache.sichos/v58?m=' + mode + '&src=' + src + '&q=' + encodeURIComponent(q) + '&x=' + (url.searchParams.get('x') || ''));
+    const cache = caches.default, ckey = new Request('https://cache.sichos/v58?m=' + mode + '&src=' + src + '&q=' + encodeURIComponent(q) + '&x=' + (url.searchParams.get('x') || '') + (url.searchParams.get('e') ? '&e=' + url.searchParams.get('e') : ''));
     const debug = url.searchParams.has('debug');
     const cached = (debug || chat) ? null : await cache.match(ckey);
     if (cached) { const r = new Response(cached.body, cached); Object.entries(h).forEach(([k, v]) => r.headers.set(k, v)); return r; }
@@ -465,7 +485,7 @@ export default {
       }
       // הטקסט לתצוגה נשלח מהשרת — הדפדפן לא צריך להוריד את כל הטקסטים
       const full = (txt, r) => { const [f, u, t] = txt(2 * np + ns + r.p).split('\t'); const x = txt(np + ns + r.p);
-        return { p: r.p, m: r.m, t, f, u, x, s: r.m >= 0 ? txt(np + r.m) : x }; };
+        return { p: r.p, m: r.m, t, f, u, x, s: r.ph || (r.m >= 0 ? txt(np + r.m) : x), ...(r.ph ? { e: 1 } : {}) }; };
       if (mode === 'answer') {
         if (!env.ANTHROPIC_API_KEY) return json({ error: 'השירות אינו זמין כרגע' }, 503, h);
         const txt = await loadTxt();
@@ -494,6 +514,17 @@ export default {
           ranked = true;
           results = picked.length ? picked : [];
         } catch (e) { rerank.err = String(e.message || e); }
+      }
+      // ביטוי מדויק: הדפדפן שולח ב-e את הקטעים שיש בהם כל מילות השאלה; כאן נבדק שהן כתובות ברצף, ואלה מוצגים ראשונים
+      const qt = phToks(q); let exact = [];
+      if (qt.length >= PH_MIN && url.searchParams.get('e')) {
+        const es = [...new Set(url.searchParams.get('e').split(',').filter(Boolean).map(Number))]
+                     .filter(p => Number.isInteger(p) && p >= 0 && p < np && (!grp || grp[p] === want)).slice(0, PH_MAX);
+        const txt = await loadTxt(); await txt.pre(es);
+        exact = es.map(p => ({ p, m: -1, s: +dot(p).toFixed(3), ph: phFind(txt(np + ns + p), qt) })).filter(c => c.ph).sort((a, b) => b.s - a.s);
+        const ex = new Set(exact.map(c => c.p));
+        results = [...exact.slice(0, PH_TOP), ...results.filter(c => !ex.has(c.p))];
+        cands = [...exact.slice(PH_TOP), ...cands.filter(c => !ex.has(c.p))];
       }
       if (debug) {
         const txt = await loadTxt(); await txt.pre(cands.map(c => c.p));
