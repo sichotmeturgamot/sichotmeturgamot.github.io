@@ -1316,6 +1316,17 @@ const YEARS = [
         "hebDate": "י״ט כסלו",
         "addedAt": "2026-12-29",
         "hasPage": true
+      },
+      {
+        "title": "ליל ג' אדר תש\"ט",
+        "subtitle": "",
+        "file": "pdfs/3_adar_5709.pdf",
+        "pages": 2,
+        "count": 1,
+        "sortDate": "06-03",
+        "hebDate": "ג׳ אדר",
+        "addedAt": "2026-12-31",
+        "hasPage": true
       }
     ]
   }
