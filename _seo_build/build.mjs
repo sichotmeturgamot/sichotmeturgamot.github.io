@@ -158,7 +158,9 @@ const addGroups = (kind, keyOf, slugMap, label, h1Of) => {
     groups.push({ kind, key: k, label, slug: slugMap[k] || hebSlug(k), items, h1: h1Of(k) });
   }
 };
-addGroups('who', s => s.who, WHO_SLUG, 'לפי דמות', k => `${k}: סיפורים ופתגמים`);
+// also: דמויות נוספות שהן מגיבורי הסיפור; הפריט מופיע גם בדף שלהן
+const whosOf = s => [s.who, ...(s.also || [])].filter(Boolean);
+addGroups('who', whosOf, WHO_SLUG, 'לפי דמות', k => `${k}: סיפורים ופתגמים`);
 addGroups('theme', s => s.themes, THEME_SLUG, 'לפי נושא', k => `סיפורים ופתגמים על ${k}`);
 addGroups('occ', s => s.occasion, OCC_SLUG, 'לפי מועד', k => `סיפורים ופתגמים ל${k}`);
 const used = new Set();
@@ -189,7 +191,7 @@ document.addEventListener('click', async e => {
 </script>`;
 function storyHtml(s, g) {
   const tags = [];
-  if (s.who && g.kind !== 'who') { const h = groupHref('who', s.who); tags.push(h ? `<a href="${h}">${esc(s.who)}</a>` : esc(s.who)); }
+  whosOf(s).forEach(w => { if (g.kind === 'who' && (w === g.key || !s.also)) return; const h = groupHref('who', w); tags.push(h ? `<a href="${h}">${esc(w)}</a>` : esc(w)); });
   (s.themes || []).forEach(t => { if (g.kind === 'theme' && t === g.key) return; const h = groupHref('theme', t); tags.push(h ? `<a href="${h}">${esc(t)}</a>` : esc(t)); });
   if (s.occasion && g.kind !== 'occ') { const h = groupHref('occ', s.occasion); tags.push(h ? `<a href="${h}">${esc(s.occasion)}</a>` : esc(s.occasion)); }
   return `    <article id="${esc(storyId(s))}">

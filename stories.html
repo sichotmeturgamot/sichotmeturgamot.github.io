@@ -125,6 +125,8 @@
 <script src="data.js"></script>
 <script>
 let ITEMS = [];
+// also: דמויות נוספות שהן מגיבורי הסיפור
+const whos = i => [i.who, ...(i.also || [])];
 const WHO = ['הבעש"ט','המגיד ממעזריטש','אדמו"ר הזקן','אדמו"ר האמצעי','הצמח צדק','אדמו"ר מהר"ש','אדמו"ר הרש"ב','אדמו"ר הריי"צ','חסידים','אחר'];
 let tab = 'story', who = '', theme = '', q = '', only = null;
 const $ = id => document.getElementById(id);
@@ -154,7 +156,7 @@ function srcLine(it){ const s = el('div', 'src'); s.appendChild(el('span', null,
 function norm(s){ return s.replace(/[\u0591-\u05C7"'״׳]/g, ''); }
 function chips(){
   const pool = ITEMS.filter(i => i.type === tab);
-  const ws = WHO.filter(w => pool.some(i => i.who === w));
+  const ws = WHO.filter(w => pool.some(i => whos(i).includes(w)));
   const ts = [...new Set(pool.flatMap(i => i.themes))];
   $('who-label').textContent = tab === 'story' ? 'מי במרכז הסיפור' : 'מי אמר';
   for (const [id, arr, cur, set] of [['who', ws, who, v => who = v], ['theme', ts, theme, v => theme = v]]){
@@ -165,8 +167,8 @@ function chips(){
 }
 function render(){
   const n = norm(q.trim());
-  let list = ITEMS.filter(i => i.type === tab && (!who || i.who === who) && (!theme || i.themes.includes(theme))
-    && (!n || norm(i.title + ' ' + i.summary + ' ' + i.text + ' ' + i.who + ' ' + i.themes.join(' ')).includes(n)));
+  let list = ITEMS.filter(i => i.type === tab && (!who || whos(i).includes(who)) && (!theme || i.themes.includes(theme))
+    && (!n || norm(i.title + ' ' + i.summary + ' ' + i.text + ' ' + whos(i).join(' ') + ' ' + i.themes.join(' ')).includes(n)));
   if (only) list = [only];
   $('count').textContent = only ? 'סיפור אקראי · ' : (list.length + (tab === 'story' ? ' סיפורים' : ' פתגמים'));
   if (only){ const b = el('a', null, 'הצג הכל'); b.href = '#'; b.onclick = e => { e.preventDefault(); only = null; render(); }; $('count').appendChild(b); }
@@ -175,7 +177,7 @@ function render(){
   list.forEach(it => box.appendChild(it.type === 'story' ? story(it) : saying(it)));
 }
 function tags(it){
-  const t = el('div', 'tags'); t.appendChild(el('span', 'tag who', it.who));
+  const t = el('div', 'tags'); whos(it).forEach(w => t.appendChild(el('span', 'tag who', w)));
   it.themes.forEach(x => t.appendChild(el('span', 'tag', x))); if (it.occasion) t.appendChild(el('span', 'tag', it.occasion)); return t;
 }
 function actions(it, extra){
@@ -211,7 +213,7 @@ document.querySelectorAll('.sp-tabs button').forEach(b => b.onclick = () => {
 $('q').addEventListener('input', e => { q = e.target.value; only = null; render(); });
 $('rand').onclick = () => { const pool = ITEMS.filter(i => i.type === tab); only = pool[Math.floor(Math.random() * pool.length)]; render();
   if (only.type === 'story'){ const b = $('list').querySelector('.acts .main'); if (b) b.click(); } window.scrollTo({ top: $('count').offsetTop - 80, behavior: 'smooth' }); };
-fetch('stories.json?v=7').then(r => r.json()).then(d => { ITEMS = d; chips(); render(); });
+fetch('stories.json?v=8').then(r => r.json()).then(d => { ITEMS = d; chips(); render(); });
 </script>
 <script src="rz-config.js?v=2"></script>
 <script src="nav.js?v=9"></script>
